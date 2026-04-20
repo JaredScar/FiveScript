@@ -1,0 +1,22 @@
+# welcome.fss
+# Sends a greeting when the server starts and when players connect / disconnect.
+
+on resource start:
+    send chat "=== FiveScript Example Resource Loaded ==="
+    send chat "Type /car [model], /heal, /armor, /tp, /freeze, /unfreeze, /gun, /clearweapons"
+
+on player join:
+    notify player "Welcome to the server, {player name}!"
+    notify player "Your server ID is #{player id}. Ping: {player ping}ms"
+    send chat "{player name} joined the server. (ID: {player id})"
+
+on player leave:
+    send chat "{player name} left the server. Reason: {reason}"
+
+on player death:
+    notify player "You died. Respawning..."
+
+on player respawn:
+    set player health to 200
+    set player armor to 50
+    notify player "You have respawned with full health!"

@@ -1,0 +1,55 @@
+# admin_tools.fss
+# Basic admin / utility commands.
+
+# /heal — restore the player's health to maximum.
+on player command "heal":
+    set player health to 200
+    notify player "Health fully restored!"
+
+# /armor — give the player full armour.
+on player command "armor":
+    set player armor to 100
+    notify player "Armour fully restored!"
+
+# /god — restore both health and armour.
+on player command "god":
+    set player health to 200
+    set player armor to 100
+    notify player "Health and armour fully restored."
+
+# /freeze — prevent the player from moving.
+on player command "freeze":
+    freeze player
+    notify player "You are now frozen. Type /unfreeze to move again."
+
+# /unfreeze — allow the player to move again.
+on player command "unfreeze":
+    unfreeze player
+    notify player "You are no longer frozen."
+
+# /gun — give a pistol with ammo.
+on player command "gun":
+    give weapon "WEAPON_PISTOL" to player
+    notify player "Pistol given!"
+
+# /rifle — give an assault rifle.
+on player command "rifle":
+    give weapon "WEAPON_ASSAULTRIFLE" to player
+    notify player "Assault rifle given!"
+
+# /clearweapons — strip all weapons.
+on player command "clearweapons":
+    remove all weapons from player
+    notify player "All weapons removed."
+
+# /score — simple kill counter demonstration.
+on player command "score":
+    notify player "Your kill count is: {kills}"
+
+on player death:
+    add 1 to {kills}
+    if {kills} is 10:
+        notify player "10 kills reached — you are on fire!"
+    else:
+        notify player "Death number {kills}. Keep going!"
+    end

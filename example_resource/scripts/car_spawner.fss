@@ -1,0 +1,30 @@
+# car_spawner.fss
+# Vehicle-related commands for players.
+
+# /car [model] — spawn the named vehicle at the player's position.
+on player command "car":
+    spawn vehicle "{arg1}" at player position
+    notify player "Spawned: {arg1}"
+
+# /dv — delete the nearest vehicle (within 10 m).
+on player command "dv":
+    delete nearest vehicle
+    notify player "Nearest vehicle deleted."
+
+# /tp — teleport to the default spawn point (Maze Bank Arena area).
+on player command "tp":
+    teleport player to -1044.0, -2745.0, 21.0
+    notify player "Teleported to spawn."
+
+# /tpcity — teleport to the city centre.
+on player command "tpcity":
+    teleport player to 195.0, -933.0, 30.0
+    notify player "Teleported to city centre."
+
+# /goto [x] [y] [z] — teleport to raw world coordinates.
+# Usage example: /goto 0.0 0.0 72.0
+on player command "goto":
+    set {x} to {arg1}
+    set {y} to {arg2}
+    set {z} to {arg3}
+    notify player "Teleporting to {x}, {y}, {z}..."

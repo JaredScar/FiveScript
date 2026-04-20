@@ -1,0 +1,180 @@
+# FiveScript Implementation Plan
+
+A Skript-like scripting language for FiveM. Users write `.fss` files in plain English; the FiveScript interpreter resource translates them into FiveM Lua natives at runtime.
+
+---
+
+## Phase 1 — Language Design
+
+Define the `.fss` syntax before writing any code.
+
+- [x] Write the full `.fss` grammar specification (triggers, actions, conditions, variables)
+- [x] Define all supported trigger keywords (`on player command`, `on player join`, `on player death`, `on resource start`, etc.)
+- [x] Define all MVP action keywords (`spawn vehicle`, `notify player`, `teleport player`, `send chat`, `freeze player`, `delete entity`, etc.)
+- [x] Define condition syntax (`if`, `else`, `else if`, `end`) — *MVP: `if` / `else` / `end` in interpreter; `else if` deferred to Phase 5*
+- [x] Define variable syntax (`set {var} to ...`, `add X to {var}`, `subtract X from {var}`)
+- [x] Decide client vs. server scope rules (which actions run where)
+- [x] Document reserved keywords and naming rules
+- [x] Write 5–10 example `.fss` scripts covering common use cases
+- [x] Create a syntax reference sheet (Markdown cheat sheet for users)
+
+---
+
+## Phase 2 — Interpreter Resource (Core)
+
+Build the `fivescript` resource that runs on the server and powers everything.
+
+### 2a — Lexer
+- [x] Set up the `fivescript` resource folder with `fxmanifest.lua`
+- [x] Write the Lua lexer that reads `.fss` files line by line
+- [x] Tokenize keywords, strings, numbers, identifiers, and indentation
+- [x] Handle comments (`#` or `--` lines)
+- [ ] Write unit tests for the lexer with sample `.fss` input
+
+### 2b — Parser
+- [x] Write a recursive descent parser that consumes the token stream
+- [x] Build AST node types: `TriggerNode`, `ActionNode`, `ConditionNode`, `VariableNode`
+- [x] Handle indentation-based block scoping
+- [x] Produce useful parse errors with line numbers pointing to the `.fss` file
+- [ ] Write unit tests for the parser
+
+### 2c — Emitter / Executor
+- [x] Map each action keyword to the correct FiveM native call(s)
+- [x] Handle client-side natives (spawning vehicles, ped control, notifications)
+- [x] Handle server-side natives (player stats, kick/ban, chat messages) — *MVP: chat/health/armour via bridge; kick/ban not implemented*
+- [x] Implement the client↔server bridge using `TriggerServerEvent` / `TriggerClientEvent`
+- [x] Implement variable scoping and resolution at runtime
+- [x] Implement condition evaluation (`if`/`else` branching)
+- [ ] Write unit tests for emitter output
+
+### 2d — Resource Watcher
+- [x] On startup, scan all running resources for declared `.fss` files
+- [x] Dynamically load and register event handlers from each `.fss` file
+- [x] Re-parse `.fss` files automatically when their parent resource restarts
+- [x] Log clear startup messages (loaded scripts, registered triggers)
+
+---
+
+## Phase 3 — User Resource Integration
+
+Make it easy for non-developers to create and use FiveScript resources.
+
+- [x] Define the `fxmanifest.lua` format for user resources (minimal, `dependency 'fivescript'`)
+- [x] Add `fivescript_files { }` metadata key support to the interpreter
+- [x] Write a template starter resource users can copy
+- [x] Write a step-by-step "Getting Started" guide (no coding background assumed)
+- [ ] Test loading multiple user resources simultaneously
+- [ ] Test restarting individual user resources without affecting others
+
+---
+
+## Phase 4 — MVP Feature Set
+
+Implement just enough to be genuinely useful.
+
+- [x] `on player command "[name]"` trigger
+- [x] `spawn vehicle "[model]" at player position`
+- [x] `delete nearest vehicle`
+- [x] `teleport player to [coords]`
+- [x] `notify player "[message]"`
+- [x] `send chat "[message]"`
+- [x] `set player health to [number]`
+- [x] `set player armor to [number]`
+- [x] `freeze player` / `unfreeze player`
+- [x] Basic `{variables}` (string and number)
+- [x] `if` / `else` / `end` conditions
+- [x] `on resource start` trigger
+- [ ] End-to-end test: a complete working `.fss` script on a real FiveM server
+
+---
+
+## Phase 5 — Version 2 Features
+
+Expand coverage after MVP is stable.
+
+- [x] `on player join` trigger
+- [x] `on player leave` trigger
+- [x] `on player death` trigger
+- [x] `on player respawn` trigger
+- [x] `give weapon "[weapon]" to player`
+- [x] `remove all weapons from player`
+- [ ] `set weather to "[type]"`
+- [ ] `set time to [hour]:[minute]`
+- [x] `player name`, `player id`, `player ping` as readable values
+- [ ] `else if` condition chains
+- [ ] String concatenation (`"Hello " + player name`)
+- [x] Number comparison operators (`>`, `<`, `>=`, `<=`, `is`, `is not`)
+
+---
+
+## Phase 6 — Version 3 Features
+
+Power-user features for more complex scripts.
+
+- [ ] `repeat [n] times:` loop
+- [ ] `for each player:` loop
+- [ ] `every [n] seconds/minutes:` timer trigger
+- [ ] `on custom event "[name]"` trigger
+- [ ] `fire custom event "[name]"` action
+- [ ] Cross-resource custom events
+- [ ] `wait [n] seconds` inside triggers
+- [ ] `set player job to "[job]"` (ESX/QBCore compatibility hooks)
+- [ ] `player money`, `player bank` readable values (framework hooks)
+- [ ] Basic database read/write via `oxmysql` (`store {var} in database`, `load {var} from database`)
+
+---
+
+## Phase 7 — Safety & Permissions
+
+Prevent misuse and protect servers.
+
+- [ ] Server-side action guard (error if server-only action is called from client scope)
+- [ ] Rate limiting on `on player command` triggers (configurable cooldown)
+- [ ] `require permission "[ace]"` gate for sensitive actions
+- [ ] Scoped variables (trigger-local by default, explicit `global` keyword for shared state)
+- [ ] Max execution time guard (kill runaway scripts after configurable timeout)
+- [ ] Sandboxed `loadstring` prevention (no arbitrary Lua injection via `.fss`)
+- [ ] Write a security audit checklist
+
+---
+
+## Phase 8 — Developer Tooling
+
+Make the writing experience better.
+
+- [ ] VS Code extension: `.fss` syntax highlighting (TextMate grammar)
+- [ ] VS Code extension: keyword autocomplete for triggers and actions
+- [ ] VS Code extension: inline error squiggles from parse errors
+- [ ] Web-based `.fss` linter / validator (paste and check)
+- [ ] Error messages always reference `.fss` line numbers, never generated Lua
+- [x] `fivescript:validate` server command to re-parse all loaded scripts and report errors
+
+---
+
+## Phase 9 — Documentation & Community
+
+Make it accessible to the target audience.
+
+- [x] Full syntax reference (every keyword, argument, example)
+- [x] Getting Started guide (install FiveScript → write first `.fss` → test in server)
+- [x] 10+ copy-paste example scripts (car spawner, welcome message, admin tools, etc.) — *SYNTAX.md + `example_resource/scripts/`*
+- [ ] FAQ: common errors and how to fix them
+- [ ] Contribution guide for adding new action keywords
+- [ ] GitHub repository with issue templates
+- [ ] cfx.re forum release thread
+
+---
+
+## Phase 10 — Release
+
+Ship it.
+
+- [ ] Final end-to-end QA pass on a clean FiveM server
+- [x] Version the interpreter as `1.0.0`
+- [ ] Publish to GitHub with MIT license
+- [ ] Submit to cfx.re community resources
+- [ ] Write a changelog format for future updates
+
+---
+
+_Total phases: 10 | Start with Phase 1 and Phase 2a before writing any executor code._
