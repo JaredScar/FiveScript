@@ -115,3 +115,28 @@ RegisterNetEvent("fivescript:removeWeapons")
 AddEventHandler("fivescript:removeWeapons", function()
     RemoveAllPedWeapons(PlayerPedId(), true)
 end)
+
+-- ─── Set Weather (Phase 5) ─────────────────────────────────────────────────
+-- Sets weather for this client only. Use in a 'for each player:' loop for
+-- server-wide weather changes.
+
+RegisterNetEvent("fivescript:setWeather")
+AddEventHandler("fivescript:setWeather", function(weatherType)
+    local wt = tostring(weatherType):upper()
+    ClearOverrideWeather()
+    ClearWeatherTypePersist()
+    SetWeatherTypeNowPersist(wt)
+    SetWeatherTypeNow(wt)
+end)
+
+-- ─── Set Time (Phase 5) ────────────────────────────────────────────────────
+-- Sets the clock time for this client.
+
+RegisterNetEvent("fivescript:setTime")
+AddEventHandler("fivescript:setTime", function(hour, minute)
+    NetworkOverrideClockTime(
+        math.max(0, math.min(23, math.floor(hour   or 0))),
+        math.max(0, math.min(59, math.floor(minute or 0))),
+        0
+    )
+end)

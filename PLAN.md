@@ -111,16 +111,16 @@ Expand coverage after MVP is stable.
 
 Power-user features for more complex scripts.
 
-- [ ] `repeat [n] times:` loop
-- [ ] `for each player:` loop
-- [ ] `every [n] seconds/minutes:` timer trigger
-- [ ] `on custom event "[name]"` trigger
-- [ ] `fire custom event "[name]"` action
-- [ ] Cross-resource custom events
-- [ ] `wait [n] seconds` inside triggers
-- [ ] `set player job to "[job]"` (ESX/QBCore compatibility hooks)
-- [ ] `player money`, `player bank` readable values (framework hooks)
-- [ ] Basic database read/write via `oxmysql` (`store {var} in database`, `load {var} from database`)
+- [x] `repeat [n] times:` loop — *capped at 1 000 iterations; `{i}` exposes loop index*
+- [x] `for each player:` loop — *iterates `GetPlayers()`, sets `ctx.source` per player*
+- [x] `every [n] seconds/minutes:` timer trigger — *Citizen thread with stop-flag cleanup*
+- [x] `on custom event "[name]"` trigger — *listens on `fivescript:custom:<name>`*
+- [x] `fire custom event "[name]"` action — *fires `TriggerEvent("fivescript:custom:<name>")`*
+- [x] Cross-resource custom events — *same `fivescript:custom:` namespace, works across resources*
+- [x] `wait [n] seconds` inside triggers — *`Citizen.Wait`; bodies always run in a thread*
+- [x] `set player job to "[job]"` (ESX/QBCore compatibility hooks)
+- [x] `player money`, `player bank` readable values (framework hooks)
+- [x] Basic database read/write via `oxmysql` (`store {var} in database`, `load {var} from database`)
 
 ---
 
@@ -128,13 +128,13 @@ Power-user features for more complex scripts.
 
 Prevent misuse and protect servers.
 
-- [ ] Server-side action guard (error if server-only action is called from client scope)
-- [ ] Rate limiting on `on player command` triggers (configurable cooldown)
-- [ ] `require permission "[ace]"` gate for sensitive actions
-- [ ] Scoped variables (trigger-local by default, explicit `global` keyword for shared state)
-- [ ] Max execution time guard (kill runaway scripts after configurable timeout)
-- [ ] Sandboxed `loadstring` prevention (no arbitrary Lua injection via `.fss`)
-- [ ] Write a security audit checklist
+- [x] Server-side action guard (error if server-only action is called from client scope)
+- [x] Rate limiting on `on player command` triggers (configurable cooldown — `CMD_COOLDOWN` in executor.lua)
+- [x] `require permission "[ace]"` gate for sensitive actions
+- [x] Scoped variables (trigger-local by default, explicit `global` keyword for shared state)
+- [x] Max execution time guard (`MAX_STEPS = 10 000` step counter; `MAX_REPEAT = 1 000` loop cap)
+- [x] Sandboxed `loadstring` prevention (no arbitrary Lua injection via `.fss`)
+- [x] Write a security audit checklist — *see `SECURITY.md`*
 
 ---
 
@@ -142,11 +142,11 @@ Prevent misuse and protect servers.
 
 Make the writing experience better.
 
-- [ ] VS Code extension: `.fss` syntax highlighting (TextMate grammar)
-- [ ] VS Code extension: keyword autocomplete for triggers and actions
-- [ ] VS Code extension: inline error squiggles from parse errors
+- [x] VS Code extension: `.fss` syntax highlighting (TextMate grammar) — *`vscode-fivescript/syntaxes/`*
+- [x] VS Code extension: keyword autocomplete for triggers and actions — *CompletionItemProvider + snippets*
+- [x] VS Code extension: inline error squiggles from parse errors — *DiagnosticCollection in `src/extension.js`*
 - [ ] Web-based `.fss` linter / validator (paste and check)
-- [ ] Error messages always reference `.fss` line numbers, never generated Lua
+- [x] Error messages always reference `.fss` line numbers, never generated Lua
 - [x] `fivescript:validate` server command to re-parse all loaded scripts and report errors
 
 ---

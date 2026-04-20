@@ -175,4 +175,4 @@ RegisterCommand("fivescript:reload", function(source, args, _)
     end
 end, true)
 
-print("[FiveScript] Interpreter v1.0.0 started.")
+print("[FiveScript] Interpreter v1.0.0 started. (Phases 1-7 active)")

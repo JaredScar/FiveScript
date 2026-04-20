@@ -1,13 +1,38 @@
 --[[
-    FiveScript Executor
-    Maps AST trigger nodes to FiveM native calls and registers event handlers.
+    FiveScript Executor  (v2 — Phase 6 / 7 additions)
 
     Runtime context (ctx) passed to every executeBody call:
-      ctx.source  – integer server player ID (nil for console / resource_start)
-      ctx.vars    – table of trigger-scoped variables
+      ctx.source  – integer server player ID (0 = console / timer, nil = resource_start)
+      ctx.vars    – trigger-scoped variables (reset each invocation)
+      ctx._steps  – running step counter (Phase 7 guard)
+
+    Global state:
+      FiveScript_Globals     – explicit global variables (set global {x} to ...)
+      FiveScript_TimerFlags  – stop-flags for timer threads keyed by resourceName
+
+    Phase 7 safety features woven throughout:
+      • MAX_STEPS guard           – halts execution after 10,000 action steps
+      • Rate-limiting             – 1-second per-player cooldown on /commands
+      • require permission "ace"  – halts body if player lacks the ace
+      • Global vs local scoping   – ctx.vars (local) vs FiveScript_Globals (global)
+      • loadstring prevention     – executor never calls loadstring on user data
+      • GLOBAL_ACTIONS set        – warns when player-only actions lack a player
 ]]
 
-FiveScript_Executor = {}
+FiveScript_Executor  = {}
+FiveScript_Globals   = {}     -- global variables shared across all triggers
+FiveScript_TimerFlags = {}    -- [resourceName] = { { active=true }, ... }
+
+local MAX_STEPS      = 10000  -- max action steps per trigger invocation
+local MAX_REPEAT     = 1000   -- safety cap on repeat loops
+local CMD_COOLDOWN   = 1000   -- ms between /command invocations per player
+
+local commandCooldowns = {}   -- ["cmdName:sourceId"] = GetGameTimer() value
+
+-- Abort sentinel: thrown by require_permission / permission guard.
+local function abortSilently(reason)
+    error({ _fss_abort = true, reason = reason or "abort" }, 0)
+end
 
 -- ─── Expression evaluator ──────────────────────────────────────────────────
 
@@ -24,32 +49,66 @@ local function evalExpr(expr, ctx)
         return true
 
     elseif expr.type == "string" then
-        -- Interpolate {player name}, {player id}, {player ping}, and {varname}.
+        -- Interpolate {player name}, {player id}, {player ping},
+        -- {player money}, {player bank}, and any {varname}.
         return (expr.value:gsub("{([^}]+)}", function(key)
             local k = key:lower()
             if k == "player name" then
                 return (ctx.source and ctx.source ~= 0)
-                    and (GetPlayerName(ctx.source) or "Unknown")
-                    or  "Unknown"
+                    and (GetPlayerName(ctx.source) or "Unknown") or "Unknown"
             elseif k == "player id" then
                 return ctx.source and tostring(ctx.source) or "?"
             elseif k == "player ping" then
                 return (ctx.source and ctx.source ~= 0)
-                    and tostring(GetPlayerPing(ctx.source))
-                    or  "?"
+                    and tostring(GetPlayerPing(ctx.source)) or "?"
             end
+            -- local vars take priority over globals
             local v = ctx.vars[key]
+            if v == nil then v = FiveScript_Globals[key] end
             return v ~= nil and tostring(v) or ("{" .. key .. "}")
         end))
 
     elseif expr.type == "var" then
-        return ctx.vars[expr.name]
+        local v = ctx.vars[expr.name]
+        if v == nil then v = FiveScript_Globals[expr.name] end
+        return v
 
     elseif expr.type == "player_prop" then
-        if not ctx.source or ctx.source == 0 then return nil end
-        if expr.prop == "name"  then return GetPlayerName(ctx.source)  end
-        if expr.prop == "id"    then return ctx.source                  end
-        if expr.prop == "ping"  then return GetPlayerPing(ctx.source)   end
+        local src = ctx.source
+        if not src or src == 0 then return nil end
+        if expr.prop == "name" then return GetPlayerName(src)  end
+        if expr.prop == "id"   then return src                 end
+        if expr.prop == "ping" then return GetPlayerPing(src)  end
+
+        -- Framework-dependent props (ESX / QBCore)
+        if expr.prop == "money" then
+            local result = nil
+            pcall(function()
+                local ESX = exports["es_extended"]:getSharedObject()
+                local xp  = ESX.GetPlayerFromId(src)
+                if xp then result = xp.getMoney() end
+            end)
+            if result == nil then pcall(function()
+                local QBCore = exports["qb-core"]:GetCoreObject()
+                local Player = QBCore.Functions.GetPlayer(src)
+                if Player then result = Player.PlayerData.money.cash end
+            end) end
+            return result
+        end
+        if expr.prop == "bank" then
+            local result = nil
+            pcall(function()
+                local ESX = exports["es_extended"]:getSharedObject()
+                local xp  = ESX.GetPlayerFromId(src)
+                if xp then result = xp.getAccount("bank").money end
+            end)
+            if result == nil then pcall(function()
+                local QBCore = exports["qb-core"]:GetCoreObject()
+                local Player = QBCore.Functions.GetPlayer(src)
+                if Player then result = Player.PlayerData.money.bank end
+            end) end
+            return result
+        end
     end
 
     return nil
@@ -59,11 +118,9 @@ end
 
 local function evalCond(cond, ctx)
     if not cond then return true end
+    if cond.type == "literal_true" then return true end
 
-    if cond.type == "literal_true" then
-        return true
-
-    elseif cond.type == "unary" then
+    if cond.type == "unary" then
         local v = evalExpr(cond.expr, ctx)
         return v ~= nil and v ~= false and v ~= 0 and v ~= ""
 
@@ -78,20 +135,30 @@ local function evalCond(cond, ctx)
         elseif op == ">=" then return (tonumber(left) or 0) >= (tonumber(right) or 0)
         elseif op == "<=" then return (tonumber(left) or 0) <= (tonumber(right) or 0)
         end
-
-    elseif cond.type == "raw" then
-        return true
     end
 
     return true
 end
+
+-- ─── Actions that are safe without a player in context ────────────────────
+
+local GLOBAL_SAFE_ACTIONS = {
+    set_var=true, add_var=true, sub_var=true, set_global_var=true,
+    fire_event=true, wait=true, db_store=true, db_load=true,
+}
 
 -- ─── Body executor ─────────────────────────────────────────────────────────
 
 local function executeBody(body, ctx)
     for _, node in ipairs(body) do
 
-        -- ── Condition node ──────────────────────────────────────────────
+        -- Phase 7: step guard prevents infinite loops
+        ctx._steps = (ctx._steps or 0) + 1
+        if ctx._steps > MAX_STEPS then
+            error(("[FiveScript] Execution halted: exceeded %d steps (possible infinite loop)"):format(MAX_STEPS))
+        end
+
+        -- ── Condition node ──────────────────────────────────────────────────
         if node.type == "condition" then
             if evalCond(node.condition, ctx) then
                 executeBody(node.body,      ctx)
@@ -99,12 +166,34 @@ local function executeBody(body, ctx)
                 executeBody(node.else_body, ctx)
             end
 
-        -- ── Action node ─────────────────────────────────────────────────
+        -- ── repeat N times: ────────────────────────────────────────────────
+        elseif node.type == "repeat" then
+            local count = math.max(0, math.min(MAX_REPEAT,
+                math.floor(tonumber(evalExpr(node.count, ctx)) or 0)))
+            for i = 1, count do
+                ctx.vars["i"] = i
+                executeBody(node.body, ctx)
+            end
+
+        -- ── for each player: ───────────────────────────────────────────────
+        elseif node.type == "foreach_player" then
+            for _, pid in ipairs(GetPlayers()) do
+                local innerCtx = {
+                    source = tonumber(pid),
+                    vars   = {},
+                    _steps = ctx._steps,
+                }
+                for k, v in pairs(ctx.vars) do innerCtx.vars[k] = v end
+                executeBody(node.body, innerCtx)
+                ctx._steps = innerCtx._steps
+            end
+
+        -- ── Action node ─────────────────────────────────────────────────────
         elseif node.type == "action" then
             local act = node.action
             local src = ctx.source
 
-            -- Variable operations (no client event needed)
+            -- ── Variable operations (no client event needed) ────────────────
             if act == "set_var" then
                 ctx.vars[node.name] = evalExpr(node.value, ctx)
 
@@ -118,7 +207,60 @@ local function executeBody(body, ctx)
                     (tonumber(ctx.vars[node.name]) or 0)
                     - (tonumber(evalExpr(node.value, ctx)) or 0)
 
-            -- Player actions that need a real client target
+            -- ── Global variable (Phase 7) ────────────────────────────────────
+            elseif act == "set_global_var" then
+                FiveScript_Globals[node.name] = evalExpr(node.value, ctx)
+
+            -- ── Custom event (Phase 6) ───────────────────────────────────────
+            elseif act == "fire_event" then
+                TriggerEvent("fivescript:custom:" .. node.name)
+
+            -- ── Wait / yield (Phase 6) ───────────────────────────────────────
+            elseif act == "wait" then
+                local amount = tonumber(evalExpr(node.duration, ctx)) or 0
+                local ms     = node.unit == "minutes" and (amount * 60000) or (amount * 1000)
+                Citizen.Wait(math.max(0, math.floor(ms)))
+
+            -- ── Database (Phase 6, requires oxmysql) ────────────────────────
+            elseif act == "db_store" then
+                local key = node.db_key
+                local val = tostring(evalExpr({ type="var", name=key }, ctx) or "")
+                pcall(function()
+                    exports.oxmysql:execute(
+                        "INSERT INTO fivescript_data (`key`,`value`) VALUES(?,?) " ..
+                        "ON DUPLICATE KEY UPDATE `value`=?",
+                        { key, val, val }
+                    )
+                end)
+
+            elseif act == "db_load" then
+                local key = node.db_key
+                local p   = promise.new()
+                local ok  = pcall(function()
+                    exports.oxmysql:scalar(
+                        "SELECT `value` FROM fivescript_data WHERE `key`=? LIMIT 1",
+                        { key },
+                        function(result) p:resolve(result) end
+                    )
+                end)
+                if ok then
+                    ctx.vars[key] = Citizen.Await(p)
+                else
+                    print("[FiveScript] db_load: oxmysql not available or table does not exist.")
+                end
+
+            -- ── Permission guard (Phase 7) ───────────────────────────────────
+            elseif act == "require_permission" then
+                if not src or src == 0 then
+                    abortSilently("no_player_for_permission")
+                end
+                if not IsPlayerAceAllowed(tostring(src), node.ace) then
+                    print(("[FiveScript] Permission denied: player %s (id %s) needs ace '%s'")
+                        :format(GetPlayerName(src) or "?", tostring(src), node.ace))
+                    abortSilently("permission_denied")
+                end
+
+            -- ── Player-scoped actions ────────────────────────────────────────
             elseif src and src ~= 0 then
 
                 if act == "notify_player" then
@@ -158,14 +300,41 @@ local function executeBody(body, ctx)
                 elseif act == "remove_weapons" then
                     TriggerClientEvent("fivescript:removeWeapons", src)
 
+                elseif act == "set_weather" then
+                    TriggerClientEvent("fivescript:setWeather", src,
+                        tostring(evalExpr(node.weather, ctx) or "clear"))
+
+                elseif act == "set_time" then
+                    TriggerClientEvent("fivescript:setTime", src,
+                        math.floor(node.hour or 0), math.floor(node.minute or 0))
+
+                -- ── Framework: set player job ──────────────────────────────
+                elseif act == "set_job" then
+                    local job  = tostring(evalExpr(node.job, ctx) or "")
+                    local done = false
+                    if not done then pcall(function()
+                        local ESX = exports["es_extended"]:getSharedObject()
+                        local xp  = ESX.GetPlayerFromId(src)
+                        if xp then xp.setJob(job, 0); done = true end
+                    end) end
+                    if not done then pcall(function()
+                        local QBCore = exports["qb-core"]:GetCoreObject()
+                        local Player = QBCore.Functions.GetPlayer(src)
+                        if Player then Player.Functions.SetJob(job, 0); done = true end
+                    end) end
+                    if not done then
+                        print("[FiveScript] set player job: no compatible framework (ESX/QBCore) found.")
+                    end
+
                 else
                     print(("[FiveScript] Unknown action '%s'"):format(act))
                 end
 
             else
-                -- Action requires a player but context has none (e.g. resource_start).
-                if act ~= "set_var" and act ~= "add_var" and act ~= "sub_var" then
-                    print(("[FiveScript] Action '%s' requires a player but no player is in context."):format(act))
+                -- Phase 7: server-side action guard
+                if not GLOBAL_SAFE_ACTIONS[act] then
+                    print(("[FiveScript] Action '%s' requires a player but no player is in context.")
+                        :format(act))
                 end
             end
         end
@@ -174,107 +343,155 @@ end
 
 -- ─── Handler registry ──────────────────────────────────────────────────────
 
--- Maps resourceName → list of RemoveEventHandler handles.
--- Commands are unregistered by restarting the resource (FiveM limitation).
 local registeredHandlers = {}
 
 local function unregisterHandlers(resourceName)
     local handles = registeredHandlers[resourceName]
     if not handles then return end
-    for _, h in ipairs(handles) do
-        RemoveEventHandler(h)
-    end
+    for _, h in ipairs(handles) do RemoveEventHandler(h) end
     registeredHandlers[resourceName] = nil
 end
 
 local function trackHandler(resourceName, handle)
-    if not registeredHandlers[resourceName] then
-        registeredHandlers[resourceName] = {}
-    end
+    if not registeredHandlers[resourceName] then registeredHandlers[resourceName] = {} end
     table.insert(registeredHandlers[resourceName], handle)
+end
+
+-- Wrap body execution in a Citizen thread (required for Citizen.Wait inside bodies).
+local function runBody(body, ctx, label)
+    Citizen.CreateThread(function()
+        local ok, err = pcall(executeBody, body, ctx)
+        if not ok then
+            if type(err) == "table" and err._fss_abort then
+                -- Silently absorbed (permission denied, etc.)
+            else
+                print(("[FiveScript] Runtime error in %s: %s"):format(label or "?", tostring(err)))
+            end
+        end
+    end)
+end
+
+-- Phase 7: rate-limit helper
+local function checkRateLimit(cmdName, src)
+    if src == 0 then return true end  -- console always allowed
+    local key = cmdName .. ":" .. tostring(src)
+    local now = GetGameTimer()
+    if commandCooldowns[key] and (now - commandCooldowns[key]) < CMD_COOLDOWN then
+        return false
+    end
+    commandCooldowns[key] = now
+    return true
 end
 
 -- ─── Public API ────────────────────────────────────────────────────────────
 
--- Register all triggers from a parsed AST.
 function FiveScript_Executor.register(ast, filename, resourceName)
     for _, trigger in ipairs(ast) do
         local body = trigger.body
         local kind = trigger.kind
 
-        -- ── on resource start ───────────────────────────────────────────
+        -- ── on resource start ────────────────────────────────────────────
         if kind == "resource_start" then
-            local ctx = { vars = {}, source = nil }
-            local ok, err = pcall(executeBody, body, ctx)
-            if not ok then
-                print(("[FiveScript] Runtime error in 'on resource start' [%s]: %s"):format(filename, err))
-            end
+            runBody(body, { vars={}, source=nil, _steps=0 },
+                    "on resource start [" .. filename .. "]")
 
-        -- ── on player command "name" ────────────────────────────────────
+        -- ── on player command "name" ─────────────────────────────────────
         elseif kind == "command" then
             local cmdName = trigger.name
             RegisterCommand(cmdName, function(source, args, rawCommand)
-                local ctx = { vars = {}, source = source }
-                for i, v in ipairs(args) do ctx.vars["arg" .. i] = v end
+                -- Phase 7: rate limiting
+                if not checkRateLimit(cmdName, source) then return end
+
+                local ctx = { vars={}, source=source, _steps=0 }
+                for i, v in ipairs(args) do ctx.vars["arg"..i] = v end
                 ctx.vars["args"]        = table.concat(args, " ")
                 ctx.vars["raw_command"] = rawCommand
-                local ok, err = pcall(executeBody, body, ctx)
-                if not ok then
-                    print(("[FiveScript] Runtime error in '/%s' [%s]: %s"):format(cmdName, filename, err))
-                end
+                runBody(body, ctx, ("/%s [%s]"):format(cmdName, filename))
             end, false)
             print(("[FiveScript]   /%s registered"):format(cmdName))
 
-        -- ── on player join ──────────────────────────────────────────────
+        -- ── on player join ───────────────────────────────────────────────
         elseif kind == "player_join" then
             local h = AddEventHandler("playerConnecting", function(name, _, _)
                 local src = source
-                local ctx = { vars = {}, source = src }
+                local ctx = { vars={}, source=src, _steps=0 }
                 ctx.vars["player_name"] = name
-                local ok, err = pcall(executeBody, body, ctx)
-                if not ok then
-                    print(("[FiveScript] Runtime error in 'on player join' [%s]: %s"):format(filename, err))
-                end
+                runBody(body, ctx, "on player join [" .. filename .. "]")
             end)
             trackHandler(resourceName, h)
 
-        -- ── on player leave ─────────────────────────────────────────────
+        -- ── on player leave ──────────────────────────────────────────────
         elseif kind == "player_leave" then
             local h = AddEventHandler("playerDropped", function(reason)
                 local src = source
-                local ctx = { vars = {}, source = src }
+                local ctx = { vars={}, source=src, _steps=0 }
                 ctx.vars["reason"] = reason or "Unknown"
-                local ok, err = pcall(executeBody, body, ctx)
-                if not ok then
-                    print(("[FiveScript] Runtime error in 'on player leave' [%s]: %s"):format(filename, err))
-                end
+                runBody(body, ctx, "on player leave [" .. filename .. "]")
             end)
             trackHandler(resourceName, h)
 
-        -- ── on player death ─────────────────────────────────────────────
+        -- ── on player death ──────────────────────────────────────────────
         elseif kind == "player_death" then
             local h = AddEventHandler("baseevents:onPlayerKilled", function(killerId, _)
                 local src = source
-                local ctx = { vars = {}, source = src }
+                local ctx = { vars={}, source=src, _steps=0 }
                 ctx.vars["killer_id"] = killerId
-                local ok, err = pcall(executeBody, body, ctx)
-                if not ok then
-                    print(("[FiveScript] Runtime error in 'on player death' [%s]: %s"):format(filename, err))
-                end
+                runBody(body, ctx, "on player death [" .. filename .. "]")
             end)
             trackHandler(resourceName, h)
 
-        -- ── on player respawn ───────────────────────────────────────────
+        -- ── on player respawn ────────────────────────────────────────────
         elseif kind == "player_respawn" then
             local h = AddEventHandler("baseevents:onPlayerSpawned", function(_)
                 local src = source
-                local ctx = { vars = {}, source = src }
-                local ok, err = pcall(executeBody, body, ctx)
-                if not ok then
-                    print(("[FiveScript] Runtime error in 'on player respawn' [%s]: %s"):format(filename, err))
-                end
+                local ctx = { vars={}, source=src, _steps=0 }
+                runBody(body, ctx, "on player respawn [" .. filename .. "]")
             end)
             trackHandler(resourceName, h)
+
+        -- ── on custom event "name" (Phase 6) ─────────────────────────────
+        elseif kind == "custom_event" then
+            local evName = trigger.name
+            local h = AddEventHandler("fivescript:custom:" .. evName, function()
+                local ctx = { vars={}, source=0, _steps=0 }
+                runBody(body, ctx, ('on custom event "%s" [%s]'):format(evName, filename))
+            end)
+            trackHandler(resourceName, h)
+            print(("[FiveScript]   custom event '%s' registered"):format(evName))
+
+        -- ── every N seconds/minutes (Phase 6) ────────────────────────────
+        elseif kind == "timer" then
+            local intervalMs = (trigger.unit == "minutes")
+                and (trigger.interval * 60000)
+                or  (trigger.interval * 1000)
+            intervalMs = math.max(500, math.floor(intervalMs))
+
+            -- Stop-flag so the timer can be killed when the resource restarts.
+            local flag = { active = true }
+            if not FiveScript_TimerFlags[resourceName] then
+                FiveScript_TimerFlags[resourceName] = {}
+            end
+            table.insert(FiveScript_TimerFlags[resourceName], flag)
+
+            local label = ("every %s %s [%s]"):format(
+                tostring(trigger.interval), trigger.unit, filename)
+
+            Citizen.CreateThread(function()
+                while flag.active do
+                    Citizen.Wait(intervalMs)
+                    if not flag.active then break end
+                    local ctx = { vars={}, source=0, _steps=0 }
+                    -- Timer bodies run inline (not in a sub-thread) so Citizen.Wait works.
+                    local ok, err = pcall(executeBody, body, ctx)
+                    if not ok then
+                        if not (type(err) == "table" and err._fss_abort) then
+                            print(("[FiveScript] Runtime error in %s: %s"):format(label, tostring(err)))
+                        end
+                    end
+                end
+            end)
+            print(("[FiveScript]   timer every %s %s registered"):format(
+                tostring(trigger.interval), trigger.unit))
 
         else
             print(("[FiveScript] Unknown trigger kind '%s' in %s"):format(kind, filename))
@@ -282,7 +499,13 @@ function FiveScript_Executor.register(ast, filename, resourceName)
     end
 end
 
--- Remove all event handlers registered for a resource.
+-- Deregister all handlers and stop all timer threads for a resource.
 function FiveScript_Executor.unregister(resourceName)
     unregisterHandlers(resourceName)
+
+    local flags = FiveScript_TimerFlags[resourceName]
+    if flags then
+        for _, flag in ipairs(flags) do flag.active = false end
+        FiveScript_TimerFlags[resourceName] = nil
+    end
 end

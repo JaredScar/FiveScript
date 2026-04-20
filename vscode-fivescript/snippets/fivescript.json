@@ -1,0 +1,160 @@
+{
+  "on resource start": {
+    "prefix": "onstart",
+    "body": ["on resource start:", "    $0"],
+    "description": "Trigger: on resource start"
+  },
+  "on player command": {
+    "prefix": "oncmd",
+    "body": ["on player command \"${1:name}\":", "    $0"],
+    "description": "Trigger: on player command"
+  },
+  "on player join": {
+    "prefix": "onjoin",
+    "body": ["on player join:", "    notify player \"Welcome, {player name}!\"", "    $0"],
+    "description": "Trigger: on player join"
+  },
+  "on player leave": {
+    "prefix": "onleave",
+    "body": ["on player leave:", "    send chat \"{player name} left. ({reason})\"", "    $0"],
+    "description": "Trigger: on player leave"
+  },
+  "on player death": {
+    "prefix": "ondeath",
+    "body": ["on player death:", "    $0"],
+    "description": "Trigger: on player death"
+  },
+  "on player respawn": {
+    "prefix": "onrespawn",
+    "body": ["on player respawn:", "    $0"],
+    "description": "Trigger: on player respawn"
+  },
+  "on custom event": {
+    "prefix": "onevent",
+    "body": ["on custom event \"${1:myEvent}\":", "    $0"],
+    "description": "Trigger: on custom event"
+  },
+  "every N seconds": {
+    "prefix": "everysec",
+    "body": ["every ${1:30} seconds:", "    $0"],
+    "description": "Trigger: every N seconds"
+  },
+  "every N minutes": {
+    "prefix": "everymin",
+    "body": ["every ${1:5} minutes:", "    $0"],
+    "description": "Trigger: every N minutes"
+  },
+  "if / else / end": {
+    "prefix": "if",
+    "body": ["if ${1:{var}} is ${2:value}:", "    $3", "else:", "    $4", "end"],
+    "description": "Condition: if / else / end"
+  },
+  "if / else if / end": {
+    "prefix": "ifelseif",
+    "body": [
+      "if ${1:{var}} is ${2:value1}:",
+      "    $3",
+      "else if ${1} is ${4:value2}:",
+      "    $5",
+      "else:",
+      "    $6",
+      "end"
+    ],
+    "description": "Condition: if / else if / else / end"
+  },
+  "repeat N times": {
+    "prefix": "repeat",
+    "body": ["repeat ${1:5} times:", "    $0", "end"],
+    "description": "Loop: repeat N times"
+  },
+  "for each player": {
+    "prefix": "foreachplayer",
+    "body": ["for each player:", "    $0", "end"],
+    "description": "Loop: for each player"
+  },
+  "notify player": {
+    "prefix": "notify",
+    "body": ["notify player \"${1:message}\""],
+    "description": "Show notification to player"
+  },
+  "send chat": {
+    "prefix": "chat",
+    "body": ["send chat \"${1:message}\""],
+    "description": "Send chat message to player"
+  },
+  "spawn vehicle": {
+    "prefix": "spawnveh",
+    "body": ["spawn vehicle \"${1:adder}\" at player position"],
+    "description": "Spawn vehicle at player position"
+  },
+  "teleport player": {
+    "prefix": "tp",
+    "body": ["teleport player to ${1:0.0}, ${2:0.0}, ${3:72.0}"],
+    "description": "Teleport player to coordinates"
+  },
+  "set player health": {
+    "prefix": "health",
+    "body": ["set player health to ${1:200}"],
+    "description": "Set player health"
+  },
+  "set player armor": {
+    "prefix": "armor",
+    "body": ["set player armor to ${1:100}"],
+    "description": "Set player armor"
+  },
+  "set {var} to": {
+    "prefix": "setvar",
+    "body": ["set {${1:varname}} to ${2:0}"],
+    "description": "Set a variable"
+  },
+  "set global {var} to": {
+    "prefix": "setglobal",
+    "body": ["set global {${1:varname}} to ${2:0}"],
+    "description": "Set a global variable"
+  },
+  "add to {var}": {
+    "prefix": "addvar",
+    "body": ["add ${1:1} to {${2:varname}}"],
+    "description": "Add to variable"
+  },
+  "wait": {
+    "prefix": "wait",
+    "body": ["wait ${1:3} seconds"],
+    "description": "Wait N seconds"
+  },
+  "require permission": {
+    "prefix": "perm",
+    "body": ["require permission \"${1:group.admin}\""],
+    "description": "Require ACE permission"
+  },
+  "fire custom event": {
+    "prefix": "fireevent",
+    "body": ["fire custom event \"${1:myEvent}\""],
+    "description": "Fire a custom event"
+  },
+  "store in database": {
+    "prefix": "dbstore",
+    "body": ["store {${1:varname}} in database"],
+    "description": "Store variable in database"
+  },
+  "load from database": {
+    "prefix": "dbload",
+    "body": ["load {${1:varname}} from database"],
+    "description": "Load variable from database"
+  },
+  "set weather": {
+    "prefix": "weather",
+    "body": ["set weather to \"${1:clear}\""],
+    "description": "Set weather type"
+  },
+  "set time": {
+    "prefix": "settime",
+    "body": ["set time to ${1:12}:${2:00}"],
+    "description": "Set time of day"
+  },
+  "set player job": {
+    "prefix": "setjob",
+    "body": ["set player job to \"${1:police}\""],
+    "description": "Set player job (ESX/QBCore)"
+  }
+}

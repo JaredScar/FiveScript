@@ -14,4 +14,5 @@ fivescript_files {
     'scripts/welcome.fss',
     'scripts/car_spawner.fss',
     'scripts/admin_tools.fss',
+    'scripts/phase6_demo.fss',
 }

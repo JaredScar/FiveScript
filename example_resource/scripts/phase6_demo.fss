@@ -1,0 +1,119 @@
+# phase6_demo.fss
+# Demonstrates Phase 6 (Version 3) and Phase 7 (Safety) features.
+
+# ─── Timer trigger ────────────────────────────────────────────────────────────
+# every N seconds/minutes: runs the body on a repeating loop.
+
+every 5 minutes:
+    for each player:
+        notify player "Server has been running for a while!"
+    end
+
+# ─── Custom events ────────────────────────────────────────────────────────────
+# on custom event "name": / fire custom event "name"
+# These let .fss scripts signal each other.
+
+on custom event "serverAnnounce":
+    for each player:
+        notify player "Announcement received!"
+    end
+
+on player command "announce":
+    require permission "group.admin"
+    fire custom event "serverAnnounce"
+    notify player "Announcement fired."
+
+# ─── Repeat loop ──────────────────────────────────────────────────────────────
+# repeat N times: runs the body N times (capped at 1000).
+
+on player command "multi":
+    repeat 3 times:
+        notify player "This is message #{i}"
+    end
+
+# ─── for each player loop ─────────────────────────────────────────────────────
+# Iterates over every connected player; player name/id/ping are available.
+
+on player command "broadcast":
+    require permission "group.admin"
+    for each player:
+        notify player "Admin message to everyone!"
+        send chat "Broadcast from admin."
+    end
+
+# ─── wait ─────────────────────────────────────────────────────────────────────
+# wait N seconds / wait N minutes pauses execution (uses Citizen.Wait).
+
+on player command "countdown":
+    notify player "3..."
+    wait 1 seconds
+    notify player "2..."
+    wait 1 seconds
+    notify player "1..."
+    wait 1 seconds
+    notify player "Go!"
+
+# ─── else if chains ───────────────────────────────────────────────────────────
+
+on player command "rank":
+    set {score} to 75
+
+    if {score} >= 90:
+        notify player "Rank: S — outstanding!"
+    else if {score} >= 75:
+        notify player "Rank: A — great job."
+    else if {score} >= 60:
+        notify player "Rank: B — not bad."
+    else:
+        notify player "Rank: C — keep practising."
+    end
+
+# ─── Global variables ─────────────────────────────────────────────────────────
+# set global {var} to ... shares state across all triggers and players.
+
+on resource start:
+    set global {server_kills} to 0
+
+on player death:
+    add 1 to {server_kills}
+    -- Note: read global var inside a trigger with {server_kills} interpolation.
+
+on player command "serverkills":
+    notify player "Total server kills: {server_kills}"
+
+# ─── Permission gate ──────────────────────────────────────────────────────────
+# require permission "ace" stops execution if the player lacks the ace.
+# See server.cfg: add_ace group.admin fivescript.admin allow
+
+on player command "adminonly":
+    require permission "group.admin"
+    notify player "Hello, admin {player name}!"
+    send chat "{player name} used an admin command."
+
+# ─── Database (requires oxmysql resource + fivescript_data table) ─────────────
+
+on player command "savekills":
+    store {server_kills} in database
+    notify player "Kill count saved to database."
+
+on player command "loadkills":
+    load {server_kills} from database
+    notify player "Kill count loaded: {server_kills}"
+
+# ─── Weather & time (Phase 5 bonus) ──────────────────────────────────────────
+
+on player command "sunny":
+    set weather to "clear"
+    set time to 12:00
+    notify player "Weather set to clear, time set to noon."
+
+on player command "storm":
+    set weather to "thunder"
+    notify player "Thunderstorm incoming!"
+
+# ─── Framework: set player job ───────────────────────────────────────────────
+
+on player command "setjob":
+    require permission "group.admin"
+    set player job to "{arg1}"
+    notify player "Job set to: {arg1}"

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "FiveScript",
+  "scopeName": "source.fss",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#trigger-header" },
+    { "include": "#timer-header" },
+    { "include": "#control-flow" },
+    { "include": "#loop-keyword" },
+    { "include": "#action-keyword" },
+    { "include": "#variable-ref" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#player-prop" },
+    { "include": "#keyword" }
+  ],
+  "repository": {
+
+    "comment": {
+      "patterns": [
+        {
+          "name": "comment.line.hash.fss",
+          "match": "#.*$"
+        },
+        {
+          "name": "comment.line.double-dash.fss",
+          "match": "--.*$"
+        }
+      ]
+    },
+
+    "trigger-header": {
+      "name": "meta.trigger.fss",
+      "match": "^(on)\\s+(resource\\s+start|player\\s+command|player\\s+join|player\\s+leave|player\\s+death|player\\s+respawn|custom\\s+event)\\b.*",
+      "captures": {
+        "1": { "name": "keyword.control.trigger.fss" },
+        "2": { "name": "entity.name.function.trigger.fss" }
+      }
+    },
+
+    "timer-header": {
+      "name": "meta.trigger.timer.fss",
+      "match": "^(every)\\s+(\\d+(?:\\.\\d+)?)\\s+(seconds|minutes)\\s*:",
+      "captures": {
+        "1": { "name": "keyword.control.trigger.fss" },
+        "2": { "name": "constant.numeric.fss" },
+        "3": { "name": "keyword.other.unit.fss" }
+      }
+    },
+
+    "control-flow": {
+      "name": "keyword.control.fss",
+      "match": "\\b(if|else|end)\\b"
+    },
+
+    "loop-keyword": {
+      "name": "keyword.control.loop.fss",
+      "match": "\\b(repeat|times|for|each|every|seconds|minutes|wait)\\b"
+    },
+
+    "action-keyword": {
+      "name": "keyword.other.action.fss",
+      "match": "\\b(spawn|vehicle|delete|nearest|teleport|to|at|position|notify|send|chat|set|health|armor|freeze|unfreeze|give|weapon|remove|all|weapons|add|subtract|from|fire|custom|event|store|load|database|require|permission|global|weather|time|job|money|bank)\\b"
+    },
+
+    "variable-ref": {
+      "name": "variable.other.fss",
+      "match": "\\{[^}]+\\}",
+      "captures": {
+        "0": { "name": "variable.other.fss" }
+      }
+    },
+
+    "string": {
+      "name": "string.quoted.double.fss",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.fss",
+          "match": "\\\\."
+        },
+        {
+          "name": "variable.other.interpolated.fss",
+          "match": "\\{[^}]+\\}"
+        }
+      ]
+    },
+
+    "number": {
+      "name": "constant.numeric.fss",
+      "match": "-?\\b\\d+(?:\\.\\d+)?\\b"
+    },
+
+    "player-prop": {
+      "name": "variable.language.player.fss",
+      "match": "\\bplayer\\s+(name|id|ping|money|bank)\\b"
+    },
+
+    "keyword": {
+      "patterns": [
+        {
+          "name": "constant.language.bool.fss",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "keyword.operator.comparison.fss",
+          "match": "\\b(is|is not)\\b|>=|<=|>|<"
+        },
+        {
+          "name": "keyword.other.fss",
+          "match": "\\b(on|player|resource|start|join|death|leave|respawn)\\b"
+        }
+      ]
+    }
+  }
+}

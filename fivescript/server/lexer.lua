@@ -19,12 +19,33 @@ FiveScript_Lexer = {}
 -- Every word that carries special meaning in the grammar.
 local KEYWORDS_SET = {}
 for _, kw in ipairs({
+    -- core / triggers
     "on", "player", "command", "resource", "start", "join", "death", "leave", "respawn",
+    -- loops / timer triggers (Phase 6)
+    "repeat", "times", "each", "every", "seconds", "minutes",
+    -- custom events (Phase 6)
+    "fire", "custom", "event",
+    -- vehicle / world
     "spawn", "vehicle", "delete", "nearest", "teleport", "to", "at", "position",
+    -- player props
     "notify", "send", "chat", "set", "health", "armor", "freeze", "unfreeze",
-    "add", "subtract", "from", "if", "else", "end", "is", "not", "and", "or",
-    "global", "require", "permission", "name", "id", "ping", "give", "weapon",
-    "remove", "all", "weapons", "weather", "time", "true", "false",
+    "name", "id", "ping", "money", "bank", "job",
+    -- weapons
+    "give", "weapon", "remove", "all", "weapons",
+    -- world state
+    "weather", "time",
+    -- control flow
+    "if", "else", "end",
+    -- variables / operators
+    "add", "subtract", "from", "is", "not", "and", "or", "global",
+    -- wait (Phase 6)
+    "wait",
+    -- database (Phase 6)
+    "store", "load", "database",
+    -- permissions (Phase 7)
+    "require", "permission",
+    -- literals
+    "true", "false",
 }) do
     KEYWORDS_SET[kw] = true
 end
