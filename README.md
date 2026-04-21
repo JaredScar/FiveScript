@@ -23,12 +23,9 @@ on player join:
 4. FiveScript translates each action into the correct FiveM Lua native at runtime — no compilation step.
 
 ```
-fivescript/          ← interpreter (install once)
-example_resource/    ← your scripts live here
-  fxmanifest.lua
-  scripts/
-    welcome.fss
-    car_spawner.fss
+fivescript/           ← interpreter (install once)
+example_resource/     ← full script showcase
+examples/             ← smaller ready-to-copy packs (bare-minimum, community-starter, …)
 ```
 
 ---
@@ -40,6 +37,20 @@ example_resource/    ← your scripts live here
 3. Copy `example_resource/` (or create your own) into `resources/`.
 4. Add `ensure example_resource` to `server.cfg`.
 5. Start / restart the server.
+
+---
+
+## Example resources
+
+| Folder | Use case |
+|--------|----------|
+| **`example_resource/`** | Full demo: welcome, cars, admin, teleports, rules, broadcasts, staff tools, loadouts, Phase 6 samples. Trim `fivescript_files` in `fxmanifest.lua` to what you need. |
+| **`examples/bare-minimum/`** | One file: resource start + join + `/hello` — start here when writing your own. |
+| **`examples/community-starter/`** | Public server base: rules, help, map hubs, gentle timed tips, `/ping` `/id` `/die` `/maxhp`. |
+| **`examples/vehicles-starter/`** | Freeroam-style: `/car`, `/dv`, one safe teleport. |
+| **`examples/admin-toolkit/`** | Staff-only helpers (`require permission "group.admin"`): heal-all, announce, weather, time, weapon loadouts. |
+
+Copy any folder into `resources/`, add `ensure <folder_name>` after `ensure fivescript`, restart.
 
 ---
 
@@ -113,12 +124,10 @@ FiveScript/
 │   │   └── main.lua             Resource watcher & console commands
 │   └── client/
 │       └── main.lua             Client-side native handlers
-├── example_resource/            Starter resource users can copy
-│   ├── fxmanifest.lua
-│   └── scripts/
-│       ├── welcome.fss
-│       ├── car_spawner.fss
-│       └── admin_tools.fss
+├── example_resource/            Full showcase (many .fss files — trim in fxmanifest)
+├── examples/                    Small copy-paste packs (bare-minimum, community-starter, …)
+├── web-linter/                  Offline browser validator (index.html)
+├── vscode-fivescript/           VS Code extension for .fss
 ├── SYNTAX.md                    Full syntax reference
 ├── GETTING_STARTED.md           Step-by-step tutorial
 └── PLAN.md                      Development roadmap

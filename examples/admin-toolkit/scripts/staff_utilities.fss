@@ -1,0 +1,49 @@
+# staff_utilities.fss
+# Match require permission strings to your server.cfg ACEs (e.g. group.admin).
+
+on player command "healall":
+    require permission "group.admin"
+    for each player:
+        set player health to 200
+        set player armor to 100
+        notify player "Staff restored everyone's health and armour."
+    end
+    send chat "[Staff] Global heal and armour applied."
+
+on player command "announce":
+    require permission "group.admin"
+    for each player:
+        notify player "Staff announcement: {args}"
+        send chat "[ANNOUNCE] {args}"
+    end
+
+on player command "weather":
+    require permission "group.admin"
+    set weather to "{arg1}"
+    notify player "Weather set to: {arg1}"
+    send chat "[Staff] Weather changed to {arg1}."
+
+on player command "noon":
+    require permission "group.admin"
+    set time to 12:00
+    notify player "Time set to 12:00."
+
+on player command "midnight":
+    require permission "group.admin"
+    set time to 0:00
+    notify player "Time set to midnight."
+
+on player command "day":
+    require permission "group.admin"
+    set weather to "clear"
+    set time to 12:00
+    for each player:
+        notify player "Staff set clear weather and midday."
+    end
+
+on player command "night":
+    require permission "group.admin"
+    set time to 22:00
+    for each player:
+        notify player "Staff set night time."
+    end

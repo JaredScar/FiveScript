@@ -1,0 +1,24 @@
+# rules_and_help.fss — edit messages and Discord hint for your server.
+
+on player command "rules":
+    send chat "========== Server rules =========="
+    send chat "1. Be respectful to staff and players."
+    send chat "2. No random deathmatch (RDM) or vehicle deathmatch (VDM)."
+    send chat "3. Follow staff directions."
+    send chat "4. No cheating, exploiting, or harassment."
+    send chat "=================================="
+    notify player "Rules sent to your chat."
+
+on player command "discord":
+    notify player "Edit this line in rules_and_help.fss with your invite link."
+    send chat "Discord — set your invite in the .fss file."
+
+on player command "help":
+    send chat "=== This pack includes ==="
+    send chat "/rules /discord /help — /coords — hubs: /hospital /airport /legion …"
+    send chat "/die /maxhp /ping /id"
+    notify player "Help sent to chat."
+
+on player join:
+    wait 3 seconds
+    notify player "Type /help for commands and /rules for server rules."

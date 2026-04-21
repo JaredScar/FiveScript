@@ -1,0 +1,32 @@
+# teleport_hubs.fss — same hubs as main example_resource (tune coords for your map).
+
+on player command "hospital":
+    teleport player to 298.0, -584.0, 43.0
+    notify player "Teleported to Pillbox Hospital."
+
+on player command "airport":
+    teleport player to -1037.0, -2737.0, 20.0
+    notify player "Teleported to LSIA."
+
+on player command "legion":
+    teleport player to 195.0, -933.0, 30.0
+    notify player "Teleported to Legion Square."
+
+on player command "sandy":
+    teleport player to 1853.0, 3689.0, 34.3
+    notify player "Teleported to Sandy Shores."
+
+on player command "paleto":
+    teleport player to -448.0, 6019.0, 31.7
+    notify player "Teleported to Paleto Bay."
+
+on player command "casino":
+    teleport player to 925.0, 47.0, 81.0
+    notify player "Teleported near the Diamond Casino."
+
+on player command "pier":
+    teleport player to -1850.0, -1231.0, 13.0
+    notify player "Teleported to Del Perro Pier."
+
+on player command "coords":
+    notify player "Hubs: /hospital /airport /legion /sandy /paleto /casino /pier"

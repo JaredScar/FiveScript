@@ -1,0 +1,26 @@
+# rules_and_help.fss
+# Server info players can pull up on demand (edit the messages for your community).
+
+on player command "rules":
+    send chat "========== Server rules =========="
+    send chat "1. Be respectful to staff and players."
+    send chat "2. No random deathmatch (RDM) or vehicle deathmatch (VDM)."
+    send chat "3. Follow staff directions."
+    send chat "4. No cheating, exploiting, or harassment."
+    send chat "=================================="
+    notify player "Rules sent to your chat."
+
+on player command "discord":
+    notify player "Discord: replace this text in rules_and_help.fss"
+    send chat "Join our Discord — link is in /discord (edit the .fss file)."
+
+on player command "help":
+    send chat "=== Quick help ==="
+    send chat "/rules /discord /help /coords — hubs: /hospital /airport /legion /sandy …"
+    send chat "/car [model] /dv /heal /armor /loadout_civ /disarm /ping /id /die /maxhp"
+    send chat "Staff: /healall /announce /weather /day /night (need group.admin ACE)"
+    notify player "Help sent to chat."
+
+on player join:
+    wait 3 seconds
+    notify player "Type /help for commands and /rules for server rules."

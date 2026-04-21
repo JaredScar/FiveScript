@@ -1,0 +1,17 @@
+# quality_of_life.fss
+# Small conveniences many servers enable.
+
+on player command "die":
+    set player health to 0
+    notify player "You have been downed."
+
+on player command "maxhp":
+    set player health to 200
+    set player armor to 100
+    notify player "Health and armour maxed."
+
+on player command "ping":
+    notify player "Your ping: " + player ping + " ms | ID: " + player id
+
+on player command "id":
+    notify player "Your server ID is " + player id + " — " + player name

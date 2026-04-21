@@ -14,5 +14,11 @@ fivescript_files {
     'scripts/welcome.fss',
     'scripts/car_spawner.fss',
     'scripts/admin_tools.fss',
+    'scripts/teleport_hubs.fss',
+    'scripts/rules_and_help.fss',
+    'scripts/server_broadcasts.fss',
+    'scripts/staff_utilities.fss',
+    'scripts/weapon_loadouts.fss',
+    'scripts/quality_of_life.fss',
     'scripts/phase6_demo.fss',
 }

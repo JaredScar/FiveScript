@@ -1,0 +1,26 @@
+# weapon_loadouts.fss — give staff or players preset kits (edit weapons to fit your framework).
+
+on player command "loadout_civ":
+    remove all weapons from player
+    give weapon "WEAPON_PISTOL" to player
+    give weapon "WEAPON_FLASHLIGHT" to player
+    give weapon "WEAPON_KNIFE" to player
+    notify player "Civilian loadout applied."
+
+on player command "loadout_cop":
+    remove all weapons from player
+    give weapon "WEAPON_STUNGUN" to player
+    give weapon "WEAPON_PISTOL" to player
+    give weapon "WEAPON_NIGHTSTICK" to player
+    give weapon "WEAPON_FLASHLIGHT" to player
+    notify player "Basic LEO loadout applied."
+
+on player command "loadout_hunt":
+    remove all weapons from player
+    give weapon "WEAPON_PUMPSHOTGUN" to player
+    give weapon "WEAPON_KNIFE" to player
+    notify player "Hunting loadout applied."
+
+on player command "disarm":
+    remove all weapons from player
+    notify player "All weapons removed."

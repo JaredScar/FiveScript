@@ -1,0 +1,11 @@
+# Smallest working FiveScript resource.
+# After ensure fivescript + ensure this resource, you should see the chat line on (re)start.
+
+on resource start:
+    send chat "[Bare Minimum] FiveScript is running. Edit scripts/main.fss to add triggers."
+
+on player join:
+    notify player "Welcome! This server uses FiveScript."
+
+on player command "hello":
+    notify player "Hello, " + player name + "!"

@@ -1,0 +1,11 @@
+# server_broadcasts.fss — change intervals (minutes/seconds) to taste.
+
+every 25 minutes:
+    for each player:
+        notify player "Tip: /help for commands, /rules for rules."
+    end
+
+every 50 minutes:
+    for each player:
+        send chat "[Server] Thanks for playing — be kind out there."
+    end

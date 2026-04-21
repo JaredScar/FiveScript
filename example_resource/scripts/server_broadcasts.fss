@@ -1,0 +1,12 @@
+# server_broadcasts.fss
+# Gentle periodic reminders — adjust intervals and text for your server.
+
+every 20 minutes:
+    for each player:
+        notify player "Tip: use /help to see useful commands."
+    end
+
+every 45 minutes:
+    for each player:
+        send chat "[Server] Drive safe — respect traffic and other players."
+    end

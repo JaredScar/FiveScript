@@ -1,0 +1,16 @@
+# cars.fss — minimal vehicle + TP pack for freeroam or test servers.
+
+on resource start:
+    send chat "[Vehicles] /car [model] /dv /fixtp — see scripts/cars.fss"
+
+on player command "car":
+    spawn vehicle "{arg1}" at player position
+    notify player "Spawned: {arg1}"
+
+on player command "dv":
+    delete nearest vehicle
+    notify player "Nearest vehicle deleted."
+
+on player command "fixtp":
+    teleport player to -1044.0, -2745.0, 21.0
+    notify player "Teleported to a safe spawn point."
