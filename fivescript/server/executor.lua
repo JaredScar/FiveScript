@@ -48,6 +48,15 @@ local function evalExpr(expr, ctx)
     elseif expr.type == "literal_true" then
         return true
 
+    elseif expr.type == "concat" then
+        -- Phase 5: "Hello " + player name  (each part evaluated, then joined)
+        local parts = {}
+        for _, p in ipairs(expr.parts) do
+            local v = evalExpr(p, ctx)
+            parts[#parts + 1] = tostring(v ~= nil and v or "")
+        end
+        return table.concat(parts)
+
     elseif expr.type == "string" then
         -- Interpolate {player name}, {player id}, {player ping},
         -- {player money}, {player bank}, and any {varname}.

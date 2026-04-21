@@ -9,6 +9,7 @@
       NUMBER   – numeric literal (value as Lua number)
       VAR      – {varname} reference (value = inner name, trimmed)
       CMP      – comparison operator: >, <, >=, <=
+      PLUS     – '+' (string concatenation in expressions)
       COLON    – ':'
       COMMA    – ','
       WORD     – plain identifier that is not a keyword
@@ -129,6 +130,11 @@ local function tokenizeLine(line, lineNum)
         -- Comma
         elseif ch == "," then
             tokens[#tokens + 1] = { type = "COMMA", value = ",", line = lineNum }
+            i = i + 1
+
+        -- Plus (string concatenation: "Hello " + player name)
+        elseif ch == "+" then
+            tokens[#tokens + 1] = { type = "PLUS", value = "+", line = lineNum }
             i = i + 1
 
         -- Positive numeric literal

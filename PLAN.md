@@ -98,11 +98,11 @@ Expand coverage after MVP is stable.
 - [x] `on player respawn` trigger
 - [x] `give weapon "[weapon]" to player`
 - [x] `remove all weapons from player`
-- [ ] `set weather to "[type]"`
-- [ ] `set time to [hour]:[minute]`
+- [x] `set weather to "[type]"`
+- [x] `set time to [hour]:[minute]`
 - [x] `player name`, `player id`, `player ping` as readable values
-- [ ] `else if` condition chains
-- [ ] String concatenation (`"Hello " + player name`)
+- [x] `else if` condition chains
+- [x] String concatenation (`"Hello " + player name`) — *`+` chains left-to-right; each part is stringified*
 - [x] Number comparison operators (`>`, `<`, `>=`, `<=`, `is`, `is not`)
 
 ---
@@ -145,7 +145,7 @@ Make the writing experience better.
 - [x] VS Code extension: `.fss` syntax highlighting (TextMate grammar) — *`vscode-fivescript/syntaxes/`*
 - [x] VS Code extension: keyword autocomplete for triggers and actions — *CompletionItemProvider + snippets*
 - [x] VS Code extension: inline error squiggles from parse errors — *DiagnosticCollection in `src/extension.js`*
-- [ ] Web-based `.fss` linter / validator (paste and check)
+- [x] Web-based `.fss` linter / validator (paste and check) — *`web-linter/index.html` + `validate.js` (offline browser port of lexer/parser)*
 - [x] Error messages always reference `.fss` line numbers, never generated Lua
 - [x] `fivescript:validate` server command to re-parse all loaded scripts and report errors
 

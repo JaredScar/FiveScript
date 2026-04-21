@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FiveScript — Web linter</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --border: #2d3a4d;
+      --text: #e6edf3;
+      --muted: #8b9cb3;
+      --accent: #58a6ff;
+      --error: #f85149;
+      --warn: #d29922;
+      --ok: #3fb950;
+      --font: "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    header p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 0;
+      min-height: calc(100vh - 88px);
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .editor-wrap {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: var(--font);
+      font-size: 0.875rem;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #212c3d;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { background: #2d3d56; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f1419;
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    textarea#source {
+      flex: 1;
+      width: 100%;
+      margin: 0;
+      padding: 1rem;
+      border: none;
+      resize: none;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--text);
+      tab-size: 4;
+    }
+    textarea#source:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      min-height: 280px;
+    }
+    .status {
+      padding: 1rem 1.25rem;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--error); }
+    .status.warn { color: var(--warn); }
+    #results {
+      flex: 1;
+      overflow: auto;
+      padding: 0 0 1rem;
+      margin: 0;
+      list-style: none;
+    }
+    #results li {
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-family: var(--mono);
+    }
+    #results li.error { border-left: 3px solid var(--error); }
+    #results li.warning { border-left: 3px solid var(--warn); }
+    #results .line {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    footer {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FiveScript web linter</h1>
+    <p>Paste <code>.fss</code> source and validate — same lexer/parser rules as the FiveM interpreter (offline, in your browser).</p>
+  </header>
+  <main>
+    <div class="editor-wrap">
+      <div class="toolbar">
+        <button type="button" class="primary" id="btn-validate">Validate</button>
+        <button type="button" id="btn-clear">Clear</button>
+        <button type="button" id="btn-sample">Load sample</button>
+      </div>
+      <textarea id="source" spellcheck="false" placeholder="on player command &quot;hello&quot;:&#10;    notify player &quot;Hi, &quot; + player name + &quot;!&quot;"></textarea>
+    </div>
+    <aside class="sidebar">
+      <div class="status" id="status">Press <strong>Validate</strong> or Ctrl+Enter.</div>
+      <ul id="results"></ul>
+    </aside>
+  </main>
+  <footer>
+    Open this file locally (<code>web-linter/index.html</code>) or host it on any static server. No data leaves your machine.
+    · <a href="https://github.com/YourName/FiveScript">FiveScript</a>
+  </footer>
+  <script src="validate.js"></script>
+  <script>
+    (function () {
+      const ta = document.getElementById("source");
+      const status = document.getElementById("status");
+      const results = document.getElementById("results");
+
+      const SAMPLE = [
+        'on resource start:',
+        '    send chat "FiveScript web linter sample OK"',
+        "",
+        'on player command "test":',
+        '    if {arg1} is "admin":',
+        '        notify player "Hello " + player name',
+        "    else:",
+        '        notify player "Guest mode"',
+        "    end",
+      ].join("\n");
+
+      function run() {
+        const src = ta.value;
+        const { ok, triggerCount, diagnostics } = FiveScriptValidate.validate(
+          src,
+          "paste.fss"
+        );
+
+        results.innerHTML = "";
+        if (diagnostics.length === 0) {
+          status.className = "status ok";
+          status.innerHTML =
+            "No issues found. <strong>" +
+            triggerCount +
+            "</strong> trigger(s) parsed.";
+          return;
+        }
+
+        const errCount = diagnostics.filter((d) => d.severity === "error").length;
+        status.className = errCount ? "status bad" : "status warn";
+        status.innerHTML =
+          (errCount ? errCount + " error(s), " : "") +
+          (diagnostics.length - errCount) +
+          " warning(s). Triggers: <strong>" +
+          triggerCount +
+          "</strong>.";
+
+        for (const d of diagnostics) {
+          const li = document.createElement("li");
+          li.className = d.severity === "error" ? "error" : "warning";
+          li.innerHTML =
+            '<span class="line">Line ' +
+            d.line +
+            "</span>" +
+            escapeHtml(d.message);
+          results.appendChild(li);
+        }
+      }
+
+      function escapeHtml(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      document.getElementById("btn-validate").addEventListener("click", run);
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        ta.value = "";
+        results.innerHTML = "";
+        status.className = "status";
+        status.textContent = "Cleared.";
+      });
+      document.getElementById("btn-sample").addEventListener("click", function () {
+        ta.value = SAMPLE;
+        run();
+      });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          run();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@
     { "include": "#variable-ref" },
     { "include": "#string" },
     { "include": "#number" },
+    { "include": "#plus-op" },
     { "include": "#player-prop" },
     { "include": "#keyword" }
   ],
@@ -91,6 +92,11 @@
     "number": {
       "name": "constant.numeric.fss",
       "match": "-?\\b\\d+(?:\\.\\d+)?\\b"
+    },
+
+    "plus-op": {
+      "name": "keyword.operator.concat.fss",
+      "match": "\\+"
     },
 
     "player-prop": {

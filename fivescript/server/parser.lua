@@ -29,14 +29,15 @@
 
     Expression node types
     ─────────────────────
-    number | string | bool | var | player_prop
+    number | string | bool | var | player_prop | concat { parts }
 ]]
 
 FiveScript_Parser = {}
 
 -- ─── Expression parser ─────────────────────────────────────────────────────
 
-local function parseExpr(tokens, i)
+-- Atomic expression (no leading '+' chain).
+local function parsePrimary(tokens, i)
     local t = tokens[i]
     if not t then return nil, i end
 
@@ -66,6 +67,25 @@ local function parseExpr(tokens, i)
     end
 
     return nil, i
+end
+
+-- Left-associative `a + b + c` → concat node (Phase 5 string concatenation).
+local function parseExpr(tokens, i)
+    local left, ni = parsePrimary(tokens, i)
+    if not left then return nil, i end
+
+    while tokens[ni] and tokens[ni].type == "PLUS" do
+        local right, nj = parsePrimary(tokens, ni + 1)
+        if not right then break end
+        if left.type == "concat" then
+            table.insert(left.parts, right)
+        else
+            left = { type = "concat", parts = { left, right } }
+        end
+        ni = nj
+    end
+
+    return left, ni
 end
 
 -- ─── Condition expression parser ───────────────────────────────────────────
