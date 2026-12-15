@@ -95,12 +95,28 @@ on player command "hello":
 | **Readable values** | `player name`, `player id`, `player ping` |
 | **Interpolation** | `"Hello {player name}, ID {player id}"` |
 
-See [SYNTAX.md](SYNTAX.md) for the syntax reference.  
+The language reference is a documentation site in the same shape as the Skript docs: events, effects, expressions, conditions, and examples, each with patterns and a sample.
+
+- Browse it locally by opening [docs/index.html](docs/index.html).
+- After GitHub Pages is enabled, it is published at `https://jaredscar.github.io/FiveScript/`.
+
+See [SYNTAX.md](SYNTAX.md) for the same syntax in one Markdown file.  
 See [GETTING_STARTED.md](GETTING_STARTED.md) for a step-by-step tutorial.  
 See [FAQ.md](FAQ.md) for common console errors.  
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add a keyword.
 
 ---
+
+## Documentation site
+
+The site lives in `docs/`. GitHub Actions deploys that folder when a change on `main` touches it.
+
+One-time setup in the GitHub repository:
+
+1. Open **Settings → Pages**.
+2. Set **Source** to **GitHub Actions**.
+
+The next push to `main` that changes `docs/` publishes the site. You can also run the **Deploy documentation** workflow by hand.
 
 ## Tests
 
@@ -138,6 +154,7 @@ FiveScript/
 │       └── main.lua             Client-side native handlers
 ├── example_resource/            Full showcase (many .fss files — trim in fxmanifest)
 ├── examples/                    Small copy-paste packs (bare-minimum, community-starter, …)
+├── docs/                        Language reference site (GitHub Pages)
 ├── web-linter/                  Offline browser validator (index.html)
 ├── vscode-fivescript/           VS Code extension for .fss
 ├── SYNTAX.md                    Full syntax reference

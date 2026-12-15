@@ -1,0 +1,234 @@
+:root {
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --paper: #f7f3ec;
+  --paper-2: #fffdf8;
+  --line: #e4dccf;
+  --sidebar: #1c1917;
+  --sidebar-text: #e7e0d6;
+  --sidebar-dim: #a8a29e;
+  --accent: #c2410c;
+  --accent-soft: #ffedd5;
+  --code: #292524;
+  --code-text: #f5f0e8;
+  --sidebar-w: 280px;
+  --font: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Cascadia Code", "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration: none; }
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  padding: 1.1rem 0.9rem 2rem;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.45rem 0.8rem;
+}
+
+.brand a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-size: 1.15rem;
+}
+
+.ver {
+  color: var(--sidebar-dim);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+#search {
+  width: 100%;
+  margin: 0 0 0.9rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #44403c;
+  border-radius: 6px;
+  background: #292524;
+  color: var(--sidebar-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+#search:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+.nav-group { margin: 0 0 0.85rem; }
+
+.nav-label {
+  margin: 0.35rem 0.45rem 0.2rem;
+  color: var(--sidebar-dim);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nav-group a {
+  display: block;
+  padding: 0.22rem 0.45rem;
+  border-radius: 5px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.nav-group a:hover { background: #292524; }
+.nav-group a.active { background: #44403c; color: #fff; }
+.nav-group a.hidden,
+.nav-group.hidden { display: none; }
+
+.main {
+  min-width: 0;
+  padding: 1.5rem 2.2rem 4rem;
+}
+
+.menu {
+  display: none;
+  margin-bottom: 0.8rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+article { max-width: 44rem; }
+
+article h1 {
+  margin: 0 0 0.2rem;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.kind {
+  display: inline-block;
+  margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+article h2 {
+  margin: 1.6rem 0 0.45rem;
+  font-size: 1.15rem;
+}
+
+article p { margin: 0.55rem 0; }
+
+article ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+article li { margin: 0.25rem 0; }
+
+.patterns {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+
+.patterns li {
+  margin: 0.35rem 0;
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid var(--accent);
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+}
+
+.since { color: var(--ink-soft); font-size: 0.92rem; }
+
+.notes {
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.notes strong { display: block; margin-bottom: 0.25rem; }
+
+pre, .example {
+  position: relative;
+  margin: 0.5rem 0 1rem;
+  padding: 0.85rem 0.95rem;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--code);
+  color: var(--code-text);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  white-space: pre;
+}
+
+.copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: #44403c;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+}
+
+.copy:hover { background: var(--accent); }
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed;
+    z-index: 2;
+    width: min(20rem, 88vw);
+    transform: translateX(-105%);
+    transition: transform 0.16s ease;
+  }
+  .sidebar.open { transform: none; }
+  .menu { display: inline-block; }
+  .main { padding: 1rem 1rem 3rem; }
+}

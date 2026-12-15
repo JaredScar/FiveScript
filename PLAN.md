@@ -161,7 +161,7 @@ Make it accessible to the target audience.
 - [x] FAQ: common errors and how to fix them — *`FAQ.md`*
 - [x] Contribution guide for adding new action keywords — *`CONTRIBUTING.md`*
 - [x] GitHub repository with issue templates — *`.github/ISSUE_TEMPLATE/`*
-- [ ] cfx.re forum release thread — *draft is `docs/cfx-release-thread.md`; posting needs a cfx.re account*
+- [ ] cfx.re forum release thread — *draft is `dev-docs/cfx-release-thread.md`; posting needs a cfx.re account*
 
 ---
 
@@ -169,10 +169,10 @@ Make it accessible to the target audience.
 
 Ship it.
 
-- [ ] Final end-to-end QA pass on a clean FiveM server — *checklist is `docs/QA.md`; automated suite covers the interpreter, not a live FXServer*
+- [ ] Final end-to-end QA pass on a clean FiveM server — *checklist is `dev-docs/QA.md`; automated suite covers the interpreter, not a live FXServer*
 - [x] Version the interpreter as `1.0.0`
 - [ ] Publish to GitHub with MIT license — *`LICENSE` is in the repo; `origin` is `JaredScar/FiveScript`. Not pushed in this change*
-- [ ] Submit to cfx.re community resources — *use `docs/cfx-release-thread.md`*
+- [ ] Submit to cfx.re community resources — *use `dev-docs/cfx-release-thread.md`*
 - [x] Write a changelog format for future updates — *`CHANGELOG.md`*
 
 ---

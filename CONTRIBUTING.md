@@ -40,7 +40,7 @@ Do not pass `.fss` text to `load`, `loadstring`, or `assert(load(...))`.
 
 - Add a lexer or parser assertion in `tests/unit.lua` for the new sentence.
 - Add an executor assertion if the action has a runtime result (a client event, a drop, a global).
-- Document the sentence in `SYNTAX.md` and, if it is easy to misuse, in `FAQ.md`.
+- Document the sentence in `SYNTAX.md`, in `docs/assets/reference.js` (so the documentation site picks it up), and, if it is easy to misuse, in `FAQ.md`.
 - Add a VS Code snippet in `vscode-fivescript/snippets/fivescript.json`.
 
 Run the tests from the repository root:
