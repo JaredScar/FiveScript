@@ -95,9 +95,9 @@ on player command "hello":
 | **Readable values** | `player name`, `player id`, `player ping` |
 | **Interpolation** | `"Hello {player name}, ID {player id}"` |
 
-The language reference is a documentation site in the same shape as the Skript docs: events, effects, expressions, conditions, and examples, each with patterns and a sample.
+The language reference is a documentation site in the same shape as the Skript docs: a category menu, a sidebar of syntax names, search, and a card for each event, effect, expression, condition, section, and type.
 
-- Browse it locally by opening [docs/index.html](docs/index.html).
+- Browse it locally by opening [docs/index.html](docs/index.html). Search accepts `t:effect`, `v:1.0+`, and `#notify`. A shared link uses `?search=`.
 - After GitHub Pages is enabled, it is published at `https://jaredscar.github.io/FiveScript/`.
 
 See [SYNTAX.md](SYNTAX.md) for the same syntax in one Markdown file.  
