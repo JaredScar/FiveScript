@@ -5,7 +5,7 @@ name        'FiveScript'
 description 'A Skript-like scripting language for FiveM. Write .fss files, not Lua.'
 version     '1.0.0'
 author      'FiveScript Contributors'
-url         'https://github.com/YourName/FiveScript'
+url         'https://github.com/JaredScar/FiveScript'
 
 lua54 'yes'
 

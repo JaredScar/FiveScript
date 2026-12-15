@@ -156,5 +156,15 @@
     "prefix": "setjob",
     "body": ["set player job to \"${1:police}\""],
     "description": "Set player job (ESX/QBCore)"
+  },
+  "kick player": {
+    "prefix": "kick",
+    "body": ["kick player \"${1:Kicked by staff}\""],
+    "description": "Kick the player in context"
+  },
+  "ban player": {
+    "prefix": "ban",
+    "body": ["ban player \"${1:Banned by staff}\""],
+    "description": "Ban the player in context and drop them"
   }
 }

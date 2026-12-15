@@ -22,6 +22,7 @@
 FiveScript_Executor  = {}
 FiveScript_Globals   = {}     -- global variables shared across all triggers
 FiveScript_TimerFlags = {}    -- [resourceName] = { { active=true }, ... }
+FiveScript_Bans      = {}     -- [identifier] = reason string
 
 local MAX_STEPS      = 10000  -- max action steps per trigger invocation
 local MAX_REPEAT     = 1000   -- safety cap on repeat loops
@@ -125,6 +126,14 @@ end
 
 -- ─── Condition evaluator ───────────────────────────────────────────────────
 
+-- "5" is 5 should succeed when both sides are numeric (command args are strings).
+local function sameValue(left, right)
+    if left == right then return true end
+    local ln, rn = tonumber(left), tonumber(right)
+    if ln ~= nil and rn ~= nil then return ln == rn end
+    return false
+end
+
 local function evalCond(cond, ctx)
     if not cond then return true end
     if cond.type == "literal_true" then return true end
@@ -137,8 +146,8 @@ local function evalCond(cond, ctx)
         local left  = evalExpr(cond.left,  ctx)
         local right = evalExpr(cond.right, ctx)
         local op    = cond.op
-        if op == "==" then return left == right
-        elseif op == "!=" then return left ~= right
+        if op == "==" then return sameValue(left, right)
+        elseif op == "!=" then return not sameValue(left, right)
         elseif op == ">"  then return (tonumber(left) or 0) >  (tonumber(right) or 0)
         elseif op == "<"  then return (tonumber(left) or 0) <  (tonumber(right) or 0)
         elseif op == ">=" then return (tonumber(left) or 0) >= (tonumber(right) or 0)
@@ -259,6 +268,33 @@ local function executeBody(body, ctx)
                 end
 
             -- ── Permission guard (Phase 7) ───────────────────────────────────
+            elseif act == "kick_player" or act == "ban_player" then
+                if not src or src == 0 then
+                    print(("[FiveScript] Action '%s' requires a player but no player is in context."):format(act))
+                else
+                    local reason = act == "ban_player" and "Banned" or "Kicked"
+                    if node.reason then
+                        reason = tostring(evalExpr(node.reason, ctx) or reason)
+                    end
+                    if act == "ban_player" then
+                        local ids = {}
+                        if GetPlayerIdentifiers then
+                            ids = GetPlayerIdentifiers(src) or {}
+                        end
+                        for _, id in ipairs(ids) do
+                            FiveScript_Bans[id] = reason
+                        end
+                        FiveScript_Executor.saveBans()
+                        print(("[FiveScript] Banned player %s (%s identifier(s)): %s")
+                            :format(tostring(src), tostring(#ids), reason))
+                    else
+                        print(("[FiveScript] Kicked player %s: %s"):format(tostring(src), reason))
+                    end
+                    if DropPlayer then
+                        DropPlayer(tostring(src), reason)
+                    end
+                end
+
             elseif act == "require_permission" then
                 if not src or src == 0 then
                     abortSilently("no_player_for_permission")
@@ -353,6 +389,7 @@ end
 -- ─── Handler registry ──────────────────────────────────────────────────────
 
 local registeredHandlers = {}
+local commandOwners      = {}   -- [commandName] = resourceName that last registered it
 
 local function unregisterHandlers(resourceName)
     local handles = registeredHandlers[resourceName]
@@ -417,6 +454,7 @@ function FiveScript_Executor.register(ast, filename, resourceName)
                 ctx.vars["raw_command"] = rawCommand
                 runBody(body, ctx, ("/%s [%s]"):format(cmdName, filename))
             end, false)
+            commandOwners[cmdName] = resourceName
             print(("[FiveScript]   /%s registered"):format(cmdName))
 
         -- ── on player join ───────────────────────────────────────────────
@@ -508,6 +546,52 @@ function FiveScript_Executor.register(ast, filename, resourceName)
     end
 end
 
+local function saveBans()
+    if not SaveResourceFile or not json or not json.encode or not GetCurrentResourceName then
+        return
+    end
+    local ok, encoded = pcall(json.encode, FiveScript_Bans)
+    if ok and encoded then
+        SaveResourceFile(GetCurrentResourceName(), "bans.json", encoded, -1)
+    end
+end
+
+function FiveScript_Executor.saveBans()
+    saveBans()
+end
+
+function FiveScript_Executor.loadBans()
+    if not LoadResourceFile or not json or not json.decode or not GetCurrentResourceName then
+        return
+    end
+    local raw = LoadResourceFile(GetCurrentResourceName(), "bans.json")
+    if not raw or raw == "" then return end
+    local ok, data = pcall(json.decode, raw)
+    if ok and type(data) == "table" then
+        FiveScript_Bans = data
+    end
+end
+
+-- Returns true when the connecting player is banned. Rejects them via deferrals.
+function FiveScript_Executor.rejectIfBanned(src, deferrals)
+    if not src or src == 0 or not GetPlayerIdentifiers then return false end
+    local ids = GetPlayerIdentifiers(src) or {}
+    for _, id in ipairs(ids) do
+        local reason = FiveScript_Bans[id]
+        if reason then
+            local msg = "Banned: " .. tostring(reason)
+            if deferrals and deferrals.defer and deferrals.done then
+                deferrals.defer()
+                deferrals.done(msg)
+            end
+            if CancelEvent then CancelEvent() end
+            print(("[FiveScript] Rejected banned player %s (%s)"):format(tostring(src), tostring(id)))
+            return true
+        end
+    end
+    return false
+end
+
 -- Deregister all handlers and stop all timer threads for a resource.
 function FiveScript_Executor.unregister(resourceName)
     unregisterHandlers(resourceName)
@@ -516,5 +600,18 @@ function FiveScript_Executor.unregister(resourceName)
     if flags then
         for _, flag in ipairs(flags) do flag.active = false end
         FiveScript_TimerFlags[resourceName] = nil
+    end
+
+    -- FiveM has no UnregisterCommand. Replace this resource's commands with no-ops
+    -- so a stopped resource cannot keep running, without touching another resource's command.
+    local owned = {}
+    for cmd, owner in pairs(commandOwners) do
+        if owner == resourceName then
+            owned[#owned + 1] = cmd
+        end
+    end
+    for _, cmd in ipairs(owned) do
+        RegisterCommand(cmd, function() end, false)
+        commandOwners[cmd] = nil
     end
 end

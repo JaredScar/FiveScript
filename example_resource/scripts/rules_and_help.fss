@@ -18,7 +18,7 @@ on player command "help":
     send chat "=== Quick help ==="
     send chat "/rules /discord /help /coords — hubs: /hospital /airport /legion /sandy …"
     send chat "/car [model] /dv /heal /armor /loadout_civ /disarm /ping /id /die /maxhp"
-    send chat "Staff: /healall /announce /weather /day /night (need group.admin ACE)"
+    send chat "Staff: /healall /announce /weather /day /night /kick [id] /ban [id] (need group.admin ACE)"
     notify player "Help sent to chat."
 
 on player join:

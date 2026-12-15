@@ -62,7 +62,7 @@
 
     "action-keyword": {
       "name": "keyword.other.action.fss",
-      "match": "\\b(spawn|vehicle|delete|nearest|teleport|to|at|position|notify|send|chat|set|health|armor|freeze|unfreeze|give|weapon|remove|all|weapons|add|subtract|from|fire|custom|event|store|load|database|require|permission|global|weather|time|job|money|bank)\\b"
+      "match": "\\b(spawn|vehicle|delete|nearest|teleport|to|at|position|notify|send|chat|set|health|armor|freeze|unfreeze|give|weapon|remove|all|weapons|add|subtract|from|fire|custom|event|store|load|database|require|permission|global|weather|time|job|money|bank|kick|ban)\\b"
     },
 
     "variable-ref": {

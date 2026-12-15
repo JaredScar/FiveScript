@@ -95,6 +95,11 @@ AddEventHandler("onResourceStart", function(resourceName)
     end
 end)
 
+-- Reject identifiers stored by `ban player` before the player finishes connecting.
+AddEventHandler("playerConnecting", function(_, _, deferrals)
+    FiveScript_Executor.rejectIfBanned(source, deferrals)
+end)
+
 AddEventHandler("onResourceStop", function(resourceName)
     if loadedResources[resourceName] then
         FiveScript_Executor.unregister(resourceName)
@@ -175,4 +180,5 @@ RegisterCommand("fivescript:reload", function(source, args, _)
     end
 end, true)
 
-print("[FiveScript] Interpreter v1.0.0 started. (Phases 1-7 active)")
+FiveScript_Executor.loadBans()
+print("[FiveScript] Interpreter v1.0.0 started.")

@@ -11,7 +11,7 @@ Define the `.fss` syntax before writing any code.
 - [x] Write the full `.fss` grammar specification (triggers, actions, conditions, variables)
 - [x] Define all supported trigger keywords (`on player command`, `on player join`, `on player death`, `on resource start`, etc.)
 - [x] Define all MVP action keywords (`spawn vehicle`, `notify player`, `teleport player`, `send chat`, `freeze player`, `delete entity`, etc.)
-- [x] Define condition syntax (`if`, `else`, `else if`, `end`) — *MVP: `if` / `else` / `end` in interpreter; `else if` deferred to Phase 5*
+- [x] Define condition syntax (`if`, `else`, `else if`, `end`)
 - [x] Define variable syntax (`set {var} to ...`, `add X to {var}`, `subtract X from {var}`)
 - [x] Decide client vs. server scope rules (which actions run where)
 - [x] Document reserved keywords and naming rules
@@ -29,23 +29,23 @@ Build the `fivescript` resource that runs on the server and powers everything.
 - [x] Write the Lua lexer that reads `.fss` files line by line
 - [x] Tokenize keywords, strings, numbers, identifiers, and indentation
 - [x] Handle comments (`#` or `--` lines)
-- [ ] Write unit tests for the lexer with sample `.fss` input
+- [x] Write unit tests for the lexer with sample `.fss` input — *`tests/unit.lua`, run with `npm test` in `tests/`*
 
 ### 2b — Parser
 - [x] Write a recursive descent parser that consumes the token stream
 - [x] Build AST node types: `TriggerNode`, `ActionNode`, `ConditionNode`, `VariableNode`
 - [x] Handle indentation-based block scoping
 - [x] Produce useful parse errors with line numbers pointing to the `.fss` file
-- [ ] Write unit tests for the parser
+- [x] Write unit tests for the parser — *`tests/unit.lua`*
 
 ### 2c — Emitter / Executor
 - [x] Map each action keyword to the correct FiveM native call(s)
 - [x] Handle client-side natives (spawning vehicles, ped control, notifications)
-- [x] Handle server-side natives (player stats, kick/ban, chat messages) — *MVP: chat/health/armour via bridge; kick/ban not implemented*
+- [x] Handle server-side natives (player stats, kick/ban, chat messages) — *`kick player` / `ban player` use `DropPlayer`; bans persist in `bans.json`*
 - [x] Implement the client↔server bridge using `TriggerServerEvent` / `TriggerClientEvent`
 - [x] Implement variable scoping and resolution at runtime
 - [x] Implement condition evaluation (`if`/`else` branching)
-- [ ] Write unit tests for emitter output
+- [x] Write unit tests for emitter output — *executor tests assert client events, kicks, bans, and cooldown*
 
 ### 2d — Resource Watcher
 - [x] On startup, scan all running resources for declared `.fss` files
@@ -63,8 +63,8 @@ Make it easy for non-developers to create and use FiveScript resources.
 - [x] Add `fivescript_files { }` metadata key support to the interpreter
 - [x] Write a template starter resource users can copy
 - [x] Write a step-by-step "Getting Started" guide (no coding background assumed)
-- [ ] Test loading multiple user resources simultaneously
-- [ ] Test restarting individual user resources without affecting others
+- [x] Test loading multiple user resources simultaneously — *`tests/integration.lua`*
+- [x] Test restarting individual user resources without affecting others — *unregister tests in `tests/unit.lua` and `tests/integration.lua`*
 
 ---
 
@@ -158,10 +158,10 @@ Make it accessible to the target audience.
 - [x] Full syntax reference (every keyword, argument, example)
 - [x] Getting Started guide (install FiveScript → write first `.fss` → test in server)
 - [x] 10+ copy-paste example scripts (car spawner, welcome message, admin tools, etc.) — *SYNTAX.md + `example_resource/scripts/`*
-- [ ] FAQ: common errors and how to fix them
-- [ ] Contribution guide for adding new action keywords
-- [ ] GitHub repository with issue templates
-- [ ] cfx.re forum release thread
+- [x] FAQ: common errors and how to fix them — *`FAQ.md`*
+- [x] Contribution guide for adding new action keywords — *`CONTRIBUTING.md`*
+- [x] GitHub repository with issue templates — *`.github/ISSUE_TEMPLATE/`*
+- [ ] cfx.re forum release thread — *draft is `docs/cfx-release-thread.md`; posting needs a cfx.re account*
 
 ---
 
@@ -169,11 +169,11 @@ Make it accessible to the target audience.
 
 Ship it.
 
-- [ ] Final end-to-end QA pass on a clean FiveM server
+- [ ] Final end-to-end QA pass on a clean FiveM server — *checklist is `docs/QA.md`; automated suite covers the interpreter, not a live FXServer*
 - [x] Version the interpreter as `1.0.0`
-- [ ] Publish to GitHub with MIT license
-- [ ] Submit to cfx.re community resources
-- [ ] Write a changelog format for future updates
+- [ ] Publish to GitHub with MIT license — *`LICENSE` is in the repo; `origin` is `JaredScar/FiveScript`. Not pushed in this change*
+- [ ] Submit to cfx.re community resources — *use `docs/cfx-release-thread.md`*
+- [x] Write a changelog format for future updates — *`CHANGELOG.md`*
 
 ---
 

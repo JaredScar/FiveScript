@@ -1,0 +1,11 @@
+{
+  "name": "fivescript-tests",
+  "private": true,
+  "description": "Runs the FiveScript Lua lexer, parser, and executor tests with Fengari.",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "dependencies": {
+    "fengari": "^0.1.4"
+  }
+}

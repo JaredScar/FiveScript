@@ -40,6 +40,8 @@ const ACTION_COMPLETIONS = [
     { label: "wait 3 seconds", detail: "Pause execution for N seconds" },
     { label: 'fire custom event ""', detail: "Fire a named custom event" },
     { label: 'require permission ""', detail: "Halt if player lacks ACE" },
+    { label: 'kick player ""', detail: "Kick the player in context" },
+    { label: 'ban player ""', detail: "Ban the player in context" },
     { label: "store {var} in database", detail: "Persist variable via oxmysql" },
     { label: "load {var} from database", detail: "Load variable from oxmysql" },
     { label: 'set weather to "clear"', detail: "Set weather type" },

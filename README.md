@@ -95,10 +95,22 @@ on player command "hello":
 | **Readable values** | `player name`, `player id`, `player ping` |
 | **Interpolation** | `"Hello {player name}, ID {player id}"` |
 
-See [SYNTAX.md](SYNTAX.md) for the complete reference.  
-See [GETTING_STARTED.md](GETTING_STARTED.md) for a step-by-step tutorial.
+See [SYNTAX.md](SYNTAX.md) for the syntax reference.  
+See [GETTING_STARTED.md](GETTING_STARTED.md) for a step-by-step tutorial.  
+See [FAQ.md](FAQ.md) for common console errors.  
+See [CONTRIBUTING.md](CONTRIBUTING.md) to add a keyword.
 
 ---
+
+## Tests
+
+The Lua lexer, parser, and executor are tested without a FiveM server:
+
+```
+cd tests
+npm install
+npm test
+```
 
 ## Server Commands
 
@@ -146,4 +158,4 @@ FiveScript/
 
 ## License
 
-MIT — free to use, modify, and distribute.
+[MIT](LICENSE) — free to use, modify, and distribute.

@@ -20,6 +20,7 @@
     "wait",
     "store", "load", "database",
     "require", "permission",
+    "kick", "ban",
     "true", "false",
     "in",
   ]);
@@ -390,6 +391,11 @@
       isType(tokens, 2, "STRING")
     )
       return { type: "action", action: "require_permission" };
+
+    if (isKw(tokens, 0, "kick") && isKw(tokens, 1, "player"))
+      return { type: "action", action: "kick_player" };
+    if (isKw(tokens, 0, "ban") && isKw(tokens, 1, "player"))
+      return { type: "action", action: "ban_player" };
 
     return null;
   }

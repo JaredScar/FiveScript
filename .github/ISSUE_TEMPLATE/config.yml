@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Syntax reference
+    url: https://github.com/JaredScar/FiveScript/blob/main/SYNTAX.md
+    about: Keyword list and examples
+  - name: Common errors
+    url: https://github.com/JaredScar/FiveScript/blob/main/FAQ.md
+    about: FAQ for commands, permissions, bans, and framework hooks

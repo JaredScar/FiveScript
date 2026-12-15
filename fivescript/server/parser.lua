@@ -26,6 +26,7 @@
     fire_event | wait
     db_store | db_load
     require_permission
+    kick_player | ban_player
 
     Expression node types
     ─────────────────────
@@ -276,6 +277,18 @@ local function parseAction(tokens, lineNum, filename)
     -- require permission "ace"  (Phase 7)
     if isKw(1,"require") and isKw(2,"permission") and isType(3,"STRING") then
         return { type="action", action="require_permission", ace=tokens[3].value }
+    end
+
+    -- kick player [reason]
+    if isKw(1,"kick") and isKw(2,"player") then
+        local reason = parseExpr(tokens, 3)
+        return { type="action", action="kick_player", reason=reason }
+    end
+
+    -- ban player [reason]
+    if isKw(1,"ban") and isKw(2,"player") then
+        local reason = parseExpr(tokens, 3)
+        return { type="action", action="ban_player", reason=reason }
     end
 
     return nil

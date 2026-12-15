@@ -45,6 +45,8 @@ for _, kw in ipairs({
     "store", "load", "database",
     -- permissions (Phase 7)
     "require", "permission",
+    -- moderation
+    "kick", "ban",
     -- literals
     "true", "false",
 }) do

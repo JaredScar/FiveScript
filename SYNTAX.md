@@ -156,6 +156,20 @@ Allows the player to move again.
 unfreeze player
 ```
 
+#### `kick player` / `kick player "reason"`
+Drops the player **in context** from the server. To kick someone else from an admin command, loop players and compare `player id` to `{arg1}` (see FAQ).
+
+```
+kick player "Kicked by staff"
+```
+
+#### `ban player` / `ban player "reason"`
+Stores that player's identifiers in `fivescript/bans.json`, then drops them. A later connect with the same identifier is rejected.
+
+```
+ban player "Banned by staff"
+```
+
 ---
 
 ### Weapon Actions
@@ -287,7 +301,7 @@ The following words have special meaning and cannot be used as variable names:
 `notify`, `send`, `chat`, `set`, `health`, `armor`, `freeze`, `unfreeze`,
 `add`, `subtract`, `from`, `if`, `else`, `end`, `is`, `not`, `and`, `or`,
 `give`, `weapon`, `remove`, `all`, `weapons`, `name`, `id`, `ping`,
-`true`, `false`, `global`, `require`, `permission`
+`true`, `false`, `global`, `require`, `permission`, `kick`, `ban`
 
 ---
 
@@ -373,6 +387,8 @@ freeze player
 unfreeze player
 give weapon "WEAPON_PISTOL" to player
 remove all weapons from player
+kick player "reason"
+ban player "reason"
 
 # Variables
 set {var} to value

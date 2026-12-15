@@ -1,0 +1,5 @@
+node_modules/
+tests/node_modules/
+bans.json
+*.log
+.DS_Store

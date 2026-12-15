@@ -41,6 +41,22 @@ on player command "day":
         notify player "Staff set clear weather and midday."
     end
 
+on player command "kick":
+    require permission "group.admin"
+    for each player:
+        if player id is {arg1}:
+            kick player "Kicked by staff"
+        end
+    end
+
+on player command "ban":
+    require permission "group.admin"
+    for each player:
+        if player id is {arg1}:
+            ban player "Banned by staff"
+        end
+    end
+
 on player command "night":
     require permission "group.admin"
     set time to 22:00
