@@ -1,12 +1,14 @@
 # cfx.re release thread
 
-Paste the title and the body below into the FiveM releases section. This file is only the draft. It is not submitted from the repository.
+Paste the title and the body below into the FiveM releases section. This file is only the draft. It is not submitted from the repository. The logo at the top of the body loads from GitHub, so it appears after `fivescript-logo.png` is on `main`.
 
 ---
 
 **Title:** [Release] FiveScript — write FiveM scripts in plain English
 
 **Body:**
+
+![FiveScript](https://raw.githubusercontent.com/JaredScar/FiveScript/main/fivescript-logo.png)
 
 FiveScript is an interpreter for FiveM. You write `.fss` files in short English sentences, and the resource calls the matching natives when the script runs. There is no Lua to write and no generated file to edit.
 
