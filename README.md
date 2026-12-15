@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="fivescript-logo.png" alt="FiveScript" width="420">
+</p>
+
 # FiveScript
 
 **A Skript-like scripting language for FiveM.**  

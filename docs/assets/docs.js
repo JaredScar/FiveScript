@@ -311,8 +311,10 @@
         var dropdown = DOC_LINKS.map(function (link) {
             return navLink(link[0], link[1], link[2]);
         }).join("");
+        var homeCurrent = page === "home" ? ' aria-current="page"' : "";
         return ''
             + '<ul id="global-navigation">'
+            + '<li class="nav-brand"><a href="index.html"' + homeCurrent + '><img src="assets/fivescript-logo.png" alt="FiveScript"></a></li>'
             + "<li>" + navLink("index.html", "home", "Home") + "</li>"
             + '<li class="menu-tab">'
             + '<a class="menu-tab-item' + (docsActive ? " active-tab" : "") + '" href="docs.html"' + (page === "docs" ? ' aria-current="page"' : "") + ">Docs</a>"
@@ -399,7 +401,7 @@
             if (block.type === "p" && block.text.indexOf("FiveScript is ") === 0) {
                 var rest = block.text.slice("FiveScript is ".length);
                 rest = rest.charAt(0).toUpperCase() + rest.slice(1);
-                html += '<p class="hero"><span class="hero-name">FiveScript</span>' + esc(rest) + "</p>";
+                html += '<p class="hero"><img class="hero-logo" src="assets/fivescript-logo.png" alt="FiveScript">' + esc(rest) + "</p>";
             } else if (block.type === "p" && block.text.indexOf("Start with the tutorial") === 0) {
                 html += "<p>" + esc(block.text).replace("tutorial", '<a href="tutorials.html">tutorial</a>') + "</p>";
             } else if (block.type === "p") {

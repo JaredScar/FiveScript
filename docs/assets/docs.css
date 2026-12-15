@@ -161,6 +161,19 @@ a:hover {
     margin-left: auto;
 }
 
+#global-navigation .nav-brand a,
+#global-navigation .nav-brand a:hover,
+#global-navigation .nav-brand a.active-tab {
+    box-shadow: none;
+    padding: 6px 8px 6px 4px;
+}
+
+.nav-brand img {
+    display: block;
+    height: 40px;
+    width: auto;
+}
+
 .nav-github a {
     font-weight: 700;
 }
@@ -417,12 +430,11 @@ a:hover {
     height: 28px;
 }
 
-.hero-name {
+.hero-logo {
     display: block;
-    margin-bottom: 10px;
-    font-size: clamp(42px, 7vw, 60px);
-    font-weight: 700;
-    line-height: 1.05;
+    width: min(440px, 100%);
+    height: auto;
+    margin: 0 0 8px;
 }
 
 #content.home-content > p:not(.box-title):not(.box):not(.site-footer) {
@@ -902,8 +914,8 @@ pre .sk-false { color: #ff8a80; }
         gap: 0;
     }
 
-    .hero-name {
-        font-size: 40px;
+    .hero-logo {
+        width: min(320px, 100%);
     }
 
     #docs-body.no-left-panel #content {
